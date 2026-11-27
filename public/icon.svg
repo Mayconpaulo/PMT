@@ -1,0 +1,10 @@
+
+      <svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <rect width="512" height="512" rx="92" fill="#111417"/>
+        <rect x="31" y="31" width="450" height="450" rx="72" fill="#181C20" stroke="#4D5D3B" stroke-width="13"/>
+        <g transform="translate(256, 256)">
+          <path d="M -126.00000000000001 -54 L 0 -126.00000000000001 L 126.00000000000001 -54 L 126.00000000000001 63.00000000000001 L 0 126.00000000000001 L -126.00000000000001 63.00000000000001 Z" fill="none" stroke="#6B7F52" stroke-width="14.95" stroke-linejoin="round"/>
+          <text x="0" y="28" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="104" letter-spacing="8" fill="#F3F5F7">PMT</text>
+        </g>
+      </svg>
+    

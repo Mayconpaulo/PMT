@@ -1,0 +1,6 @@
+{
+  "name": "SIGA-PMT — Gestão da Garagem",
+  "description": "Sistema de gestão operacional da frota de viaturas do Pelotão de Manutenção e Transporte (PMT), com prontuários digitais, controle de abastecimento, manutenção preventiva, solicitações, aprovações e visualização 3D.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
