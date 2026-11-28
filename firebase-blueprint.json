@@ -1,0 +1,350 @@
+{
+  "entities": {
+    "AuthCredential": {
+      "title": "AuthCredential",
+      "description": "Isolated salted PBKDF2-SHA256 credential document keyed by normalized username",
+      "type": "object",
+      "properties": {
+        "username": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[a-z0-9._-]+$" },
+        "userId": { "type": "integer" },
+        "passwordHash": { "type": "string", "maxLength": 300 },
+        "isActive": { "type": "boolean" },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["username", "userId", "isActive", "updatedAt"]
+    },
+    "User": {
+      "title": "User",
+      "description": "Military user profile and granular RBAC permissions for PMT garage management",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "uid": { "type": "string", "maxLength": 128 },
+        "username": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 120 },
+        "hasPassword": { "type": "boolean" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "warName": { "type": "string", "maxLength": 60 },
+        "rank": { "type": "string", "maxLength": 40 },
+        "role": { "type": "string", "enum": ["chefe", "adjunto", "padrinho", "usuario"] },
+        "isActive": { "type": "boolean" },
+        "permissions": { "type": "object" },
+        "notificationPrefs": { "type": "object" },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "email", "hasPassword", "fullName", "role", "isActive", "permissions", "notificationPrefs", "createdAt", "updatedAt"]
+    },
+    "VehicleCategory": {
+      "title": "VehicleCategory",
+      "description": "Configurable fleet category (5 Ton., Marruá, Veículos Civis, Apoio e Manutenção, custom)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 300 },
+        "imageUrl": { "type": "string", "maxLength": 400 },
+        "model3dUrl": { "type": "string", "maxLength": 400 },
+        "model3dPreset": { "type": "string", "maxLength": 40 },
+        "fieldConfig": { "type": "object" },
+        "displayOrder": { "type": "integer" },
+        "isSystem": { "type": "boolean" }
+      },
+      "required": ["id", "slug", "name", "fieldConfig", "displayOrder", "isSystem"]
+    },
+    "VehicleStatus": {
+      "title": "VehicleStatus",
+      "description": "Operational vehicle status configuration",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "label": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "groupType": { "type": "string", "enum": ["available", "maintenance", "unavailable"] },
+        "colorToken": { "type": "string", "maxLength": 30 },
+        "displayOrder": { "type": "integer" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["id", "slug", "label", "groupType", "colorToken", "displayOrder", "isActive"]
+    },
+    "Vehicle": {
+      "title": "Vehicle",
+      "description": "Individual battalion vehicle dossier",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "prefix": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "categoryId": { "type": "integer" },
+        "brand": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "model": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "year": { "type": "integer" },
+        "plate": { "type": "string", "maxLength": 30 },
+        "assetNumber": { "type": "string", "maxLength": 60 },
+        "fuelType": { "type": "string", "maxLength": 40 },
+        "currentKm": { "type": "integer" },
+        "statusSlug": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "sponsorUserId": { "type": "integer" },
+        "photos": { "type": "array" },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "prefix", "categoryId", "brand", "model", "currentKm", "statusSlug", "photos", "isDemo", "createdAt", "updatedAt"]
+    },
+    "VehicleDocument": {
+      "title": "VehicleDocument",
+      "description": "Document or photo attachment linked to a vehicle dossier",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "vehicleId": { "type": "integer" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "docType": { "type": "string", "maxLength": 40 },
+        "fileUrl": { "type": "string", "maxLength": 260000 },
+        "fileName": { "type": "string", "maxLength": 180 },
+        "uploadedById": { "type": "integer" },
+        "uploadedByName": { "type": "string", "maxLength": 120 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "vehicleId", "title", "docType", "fileUrl", "fileName", "createdAt"]
+    },
+    "OdometerLog": {
+      "title": "OdometerLog",
+      "description": "Vehicle odometer transition log",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "vehicleId": { "type": "integer" },
+        "previousKm": { "type": "integer" },
+        "newKm": { "type": "integer" },
+        "isCorrection": { "type": "boolean" },
+        "isInconsistent": { "type": "boolean" },
+        "recordedById": { "type": "integer" },
+        "recordedByName": { "type": "string", "maxLength": 120 },
+        "approvedById": { "type": "integer" },
+        "approvedByName": { "type": "string", "maxLength": 120 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "attachmentUrl": { "type": "string", "maxLength": 260000 },
+        "recordedAt": { "type": "string", "maxLength": 40 },
+        "isDemo": { "type": "boolean" }
+      },
+      "required": ["id", "vehicleId", "previousKm", "newKm", "isCorrection", "isInconsistent", "recordedByName", "recordedAt", "isDemo"]
+    },
+    "FuelLog": {
+      "title": "FuelLog",
+      "description": "Fueling log entry with calculated consumption and anomaly tracking",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "vehicleId": { "type": "integer" },
+        "fueledAt": { "type": "string", "maxLength": 40 },
+        "odometerKm": { "type": "integer" },
+        "liters": { "type": "string", "maxLength": 30 },
+        "totalValue": { "type": "string", "maxLength": 30 },
+        "station": { "type": "string", "maxLength": 120 },
+        "recordedById": { "type": "integer" },
+        "recordedByName": { "type": "string", "maxLength": 120 },
+        "calculatedKmPerL": { "type": "string", "maxLength": 30 },
+        "anomalyNote": { "type": "string", "maxLength": 300 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "attachmentUrl": { "type": "string", "maxLength": 260000 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "vehicleId", "fueledAt", "odometerKm", "liters", "totalValue", "station", "recordedByName", "isDemo", "createdAt"]
+    },
+    "MaintenancePlan": {
+      "title": "MaintenancePlan",
+      "description": "Preventive maintenance rule by date and/or mileage",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 600 },
+        "vehicleId": { "type": "integer" },
+        "categoryId": { "type": "integer" },
+        "intervalMonths": { "type": "integer" },
+        "intervalDays": { "type": "integer" },
+        "intervalKm": { "type": "integer" },
+        "alertLeadDays": { "type": "integer" },
+        "alertLeadKm": { "type": "integer" },
+        "lastExecutionDate": { "type": "string", "maxLength": 40 },
+        "lastExecutionKm": { "type": "integer" },
+        "nextDueDate": { "type": "string", "maxLength": 40 },
+        "nextDueKm": { "type": "integer" },
+        "responsibleUserId": { "type": "integer" },
+        "statusOverride": { "type": "string", "maxLength": 40 },
+        "isActive": { "type": "boolean" },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "name", "alertLeadDays", "alertLeadKm", "isActive", "isDemo", "createdAt", "updatedAt"]
+    },
+    "MaintenanceLog": {
+      "title": "MaintenanceLog",
+      "description": "Executed maintenance service entry",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "planId": { "type": "integer" },
+        "vehicleId": { "type": "integer" },
+        "serviceName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "serviceDate": { "type": "string", "maxLength": 40 },
+        "serviceKm": { "type": "integer" },
+        "cost": { "type": "string", "maxLength": 30 },
+        "performedById": { "type": "integer" },
+        "performedByName": { "type": "string", "maxLength": 120 },
+        "approvedById": { "type": "integer" },
+        "approvedByName": { "type": "string", "maxLength": 120 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "attachmentUrl": { "type": "string", "maxLength": 260000 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "vehicleId", "serviceName", "serviceDate", "serviceKm", "performedByName", "isDemo", "createdAt"]
+    },
+    "StatusHistory": {
+      "title": "StatusHistory",
+      "description": "Operational vehicle status transition record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "vehicleId": { "type": "integer" },
+        "previousSlug": { "type": "string", "maxLength": 80 },
+        "newSlug": { "type": "string", "maxLength": 80 },
+        "previousLabel": { "type": "string", "maxLength": 80 },
+        "newLabel": { "type": "string", "maxLength": 80 },
+        "changedById": { "type": "integer" },
+        "changedByName": { "type": "string", "maxLength": 120 },
+        "justification": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "isDemo": { "type": "boolean" }
+      },
+      "required": ["id", "vehicleId", "previousSlug", "newSlug", "previousLabel", "newLabel", "changedByName", "justification", "createdAt", "isDemo"]
+    },
+    "ChangeRequest": {
+      "title": "ChangeRequest",
+      "description": "Auditable change request awaiting Chefe/Adjunto approval",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "vehicleId": { "type": "integer" },
+        "requestType": { "type": "string", "enum": ["odometer", "status", "oil_change", "maintenance", "vehicle_data", "fuel"] },
+        "fieldName": { "type": "string", "maxLength": 80 },
+        "currentValue": { "type": "object" },
+        "proposedValue": { "type": "object" },
+        "justification": { "type": "string", "minLength": 2, "maxLength": 1500 },
+        "attachmentUrl": { "type": "string", "maxLength": 260000 },
+        "status": { "type": "string", "enum": ["pendente", "aprovada", "rejeitada", "correcao_solicitada"] },
+        "requestedById": { "type": "integer" },
+        "requestedByName": { "type": "string", "maxLength": 120 },
+        "reviewedById": { "type": "integer" },
+        "reviewedByName": { "type": "string", "maxLength": 120 },
+        "decisionJustification": { "type": "string", "maxLength": 1500 },
+        "offlineClientId": { "type": "string", "maxLength": 100 },
+        "requestedAt": { "type": "string", "maxLength": 40 },
+        "reviewedAt": { "type": "string", "maxLength": 40 },
+        "isDemo": { "type": "boolean" }
+      },
+      "required": ["id", "vehicleId", "requestType", "proposedValue", "justification", "status", "requestedByName", "requestedAt", "isDemo"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable append-only operational audit record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "entityType": { "type": "string", "maxLength": 60 },
+        "entityId": { "type": "string", "maxLength": 60 },
+        "action": { "type": "string", "maxLength": 80 },
+        "actorId": { "type": "integer" },
+        "actorLabel": { "type": "string", "maxLength": 160 },
+        "justification": { "type": "string", "maxLength": 1000 },
+        "previousData": { "type": "object" },
+        "newData": { "type": "object" },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "isDemo": { "type": "boolean" }
+      },
+      "required": ["id", "entityType", "action", "actorLabel", "createdAt", "isDemo"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app alert notification for a specific user",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "userId": { "type": "integer" },
+        "type": { "type": "string", "maxLength": 60 },
+        "title": { "type": "string", "maxLength": 180 },
+        "message": { "type": "string", "maxLength": 600 },
+        "linkPath": { "type": "string", "maxLength": 120 },
+        "dedupeKey": { "type": "string", "maxLength": 140 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "userId", "type", "title", "message", "isRead", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/pmt_auth/{username}": {
+      "schema": { "$ref": "#/entities/AuthCredential" },
+      "description": "Isolated salted PBKDF2-SHA256 credential store keyed by normalized username (list denied)"
+    },
+    "/pmt_users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Military user accounts and granular RBAC permissions"
+    },
+    "/pmt_categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/VehicleCategory" },
+      "description": "Fleet vehicle categories"
+    },
+    "/pmt_statuses/{statusId}": {
+      "schema": { "$ref": "#/entities/VehicleStatus" },
+      "description": "Operational vehicle statuses"
+    },
+    "/pmt_vehicles/{vehicleId}": {
+      "schema": { "$ref": "#/entities/Vehicle" },
+      "description": "Battalion fleet vehicle dossiers"
+    },
+    "/pmt_vehicle_documents/{docId}": {
+      "schema": { "$ref": "#/entities/VehicleDocument" },
+      "description": "Documents and photo attachments linked to vehicles"
+    },
+    "/pmt_odometer_logs/{logId}": {
+      "schema": { "$ref": "#/entities/OdometerLog" },
+      "description": "Odometer change history"
+    },
+    "/pmt_fuel_logs/{logId}": {
+      "schema": { "$ref": "#/entities/FuelLog" },
+      "description": "Fueling history and consumption tracking"
+    },
+    "/pmt_maintenance_plans/{planId}": {
+      "schema": { "$ref": "#/entities/MaintenancePlan" },
+      "description": "Preventive maintenance schedules"
+    },
+    "/pmt_maintenance_logs/{logId}": {
+      "schema": { "$ref": "#/entities/MaintenanceLog" },
+      "description": "Completed maintenance execution records"
+    },
+    "/pmt_status_history/{histId}": {
+      "schema": { "$ref": "#/entities/StatusHistory" },
+      "description": "Vehicle operational status transition history"
+    },
+    "/pmt_change_requests/{reqId}": {
+      "schema": { "$ref": "#/entities/ChangeRequest" },
+      "description": "Change requests awaiting approval"
+    },
+    "/pmt_audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Append-only immutable audit trail"
+    },
+    "/pmt_notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Per-user operational alert notifications"
+    }
+  }
+}

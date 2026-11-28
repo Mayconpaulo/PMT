@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { apiFetch, resolveApiUrl } from '../lib/api';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -58,22 +57,11 @@ export function usePWAInstall() {
   };
 }
 
-function urlBase64ToUint8Array(base64String: string): Uint8Array {
-  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
-  const rawData = window.atob(base64);
-  const outputArray = new Uint8Array(rawData.length);
-  for (let i = 0; i < rawData.length; ++i) {
-    outputArray[i] = rawData.charCodeAt(i);
-  }
-  return outputArray;
-}
-
 export async function subscribeBrowserPush(): Promise<{ ok: boolean; message: string }> {
-  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+  if (!('Notification' in window)) {
     return {
       ok: false,
-      message: 'Este navegador não suporta notificações Web Push.',
+      message: 'Este navegador não suporta notificações.',
     };
   }
 
@@ -85,33 +73,8 @@ export async function subscribeBrowserPush(): Promise<{ ok: boolean; message: st
     };
   }
 
-  const vapidResp = await fetch(resolveApiUrl('/api/push/vapid-key')).then((r) => r.json());
-  if (!vapidResp?.configured || !vapidResp?.publicKey) {
-    return {
-      ok: false,
-      message:
-        'Chaves VAPID ainda não configuradas no servidor (VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY). As notificações internas continuam ativas.',
-    };
-  }
-
-  const registration = await navigator.serviceWorker.ready;
-  const subscription = await registration.pushManager.subscribe({
-    userVisibleOnly: true,
-    applicationServerKey: urlBase64ToUint8Array(vapidResp.publicKey) as BufferSource,
-  });
-
-  const json = subscription.toJSON();
-  await apiFetch('/api/push/subscribe', {
-    method: 'POST',
-    body: JSON.stringify({
-      endpoint: json.endpoint,
-      keys: json.keys,
-    }),
-    cacheable: false,
-  });
-
   return {
     ok: true,
-    message: 'Notificações Push ativadas neste dispositivo.',
+    message: 'Notificações internas e alertas do painel ativados neste dispositivo.',
   };
 }

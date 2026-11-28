@@ -1,12 +1,16 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import {
   apiFetch,
-  getNativeAuthToken,
   getOfflineQueue,
-  resolveApiUrl,
-  setNativeAuthToken,
   syncOfflineQueueToServer,
 } from '../lib/api';
+import {
+  clearFirestoreSession,
+  firestoreCheckUserAccess,
+  firestoreLoginWithPassword,
+  firestoreSetInitialPassword,
+  getActiveSessionUserId,
+} from '../lib/firestoreStore';
 import type { AppUser, UserPermissions } from '../types/fleet';
 
 export interface CheckUserResult {
@@ -42,6 +46,26 @@ interface AuthContextValue {
   can: (perm: keyof Omit<UserPermissions, 'allowedCategoryIds'>) => boolean;
 }
 
+function formatReadableError(err: unknown, fallback: string): string {
+  if (!(err instanceof Error)) return fallback;
+  const raw = err.message;
+  try {
+    const parsed = JSON.parse(raw) as { error?: string };
+    if (parsed?.error) {
+      if (parsed.error.includes('Quota exceeded')) {
+        return 'Cota diária do Firestore atingida. A cota reinicia automaticamente no próximo dia.';
+      }
+      if (parsed.error.includes('offline') || parsed.error.includes('Failed to get document')) {
+        return 'Sem conexão com o banco de dados Firebase Firestore. Verifique sua internet e tente novamente.';
+      }
+      return `Erro ao acessar o banco Firestore: ${parsed.error}`;
+    }
+  } catch {
+    // Plain user-facing Portuguese error
+  }
+  return raw || fallback;
+}
+
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -60,7 +84,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const clearAuthError = useCallback(() => setAuthError(null), []);
 
   const refreshProfile = useCallback(async () => {
-    if (!getNativeAuthToken()) {
+    if (!getActiveSessionUserId()) {
       setProfile(null);
       setUnreadNotifications(0);
       return;
@@ -78,8 +102,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUsingCachedData(fromCache);
       if (cachedAt) setLastSyncedAt(cachedAt);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Falha ao carregar sessão.';
-      setAuthError(msg);
+      setAuthError(formatReadableError(err, 'Falha ao carregar sessão.'));
       setProfile(null);
     }
   }, []);
@@ -97,9 +120,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const onOnline = () => {
       setIsOnline(true);
       setUsingCachedData(false);
-      if (getNativeAuthToken()) {
-        syncOfflineNow();
-        refreshProfile();
+      if (getActiveSessionUserId()) {
+        void syncOfflineNow();
+        void refreshProfile();
       }
     };
     const onOffline = () => setIsOnline(false);
@@ -118,24 +141,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const checkUserAccess = async (identifier: string): Promise<CheckUserResult> => {
     setAuthError(null);
     try {
-      const res = await fetch(resolveApiUrl('/api/auth/check-user'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifier: identifier.trim() }),
-      });
-      const json = await res.json().catch(() => null);
-      if (!res.ok) {
-        if (res.status === 404 && !json?.error) {
-          throw new Error(
-            'Servidor backend (/api) não encontrado neste domínio. Publique o backend junto ou acesse pelo link do Cloud Run.'
-          );
-        }
-        throw new Error(json?.error || `Não foi possível verificar o usuário (HTTP ${res.status}).`);
-      }
-      return json as CheckUserResult;
+      return await firestoreCheckUserAccess(identifier);
     } catch (err: unknown) {
-      const msg =
-        err instanceof Error ? err.message : 'Não foi possível conectar ao servidor de autenticação.';
+      const msg = formatReadableError(err, 'Não foi possível verificar o usuário.');
       setAuthError(msg);
       throw err;
     }
@@ -144,23 +152,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const setInitialPassword = async (identifier: string, password: string) => {
     setAuthError(null);
     try {
-      const res = await fetch(resolveApiUrl('/api/auth/set-initial-password'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifier: identifier.trim(), password }),
-      });
-      const json = await res.json().catch(() => null);
-      if (!res.ok) {
-        throw new Error(json?.error || `Não foi possível definir a senha (HTTP ${res.status}).`);
-      }
-      setNativeAuthToken(json.token);
-      setProfile(json.user);
+      const user = await firestoreSetInitialPassword(identifier, password);
+      setProfile(user);
       await refreshProfile();
       if (navigator.onLine) {
         await syncOfflineNow();
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Erro ao salvar a senha inicial.';
+      const msg = formatReadableError(err, 'Erro ao salvar a senha inicial.');
       setAuthError(msg);
       throw err;
     }
@@ -169,39 +168,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signInWithPassword = async (identifier: string, password: string): Promise<LoginResult> => {
     setAuthError(null);
     try {
-      const res = await fetch(resolveApiUrl('/api/auth/login'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifier: identifier.trim(), password }),
-      });
-      const json = await res.json().catch(() => null);
-      if (!res.ok) {
-        throw new Error(json?.error || `Usuário ou senha inválidos (HTTP ${res.status}).`);
-      }
-      if (json?.needsPasswordSetup) {
+      const result = await firestoreLoginWithPassword(identifier, password);
+      if (result.needsPasswordSetup) {
         return {
           needsPasswordSetup: true,
-          username: json.username,
-          displayName: json.displayName,
+          username: result.username,
+          displayName: result.displayName,
         };
       }
-      setNativeAuthToken(json.token);
-      setProfile(json.user);
+      setProfile(result.user);
       await refreshProfile();
       if (navigator.onLine) {
         await syncOfflineNow();
       }
       return {};
     } catch (err: unknown) {
-      const msg =
-        err instanceof Error ? err.message : 'Não foi possível conectar ao servidor de autenticação.';
+      const msg = formatReadableError(err, 'Usuário ou senha inválidos.');
       setAuthError(msg);
       throw err;
     }
   };
 
   const logout = async () => {
-    setNativeAuthToken(null);
+    clearFirestoreSession();
     setProfile(null);
     setUnreadNotifications(0);
     setAuthError(null);

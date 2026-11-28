@@ -1,10 +1,10 @@
-const CACHE_PREFIX = 'siga_pmt_cache_v1:';
+import { dispatchFirestoreApi } from './firestoreStore';
+
+const CACHE_PREFIX = 'siga_pmt_cache_v2:';
 const QUEUE_KEY = 'siga_pmt_offline_queue_v1';
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
 
 export function resolveApiUrl(path: string): string {
-  if (!API_BASE_URL || !path.startsWith('/api/')) return path;
-  return `${API_BASE_URL}${path}`;
+  return path;
 }
 
 export interface OfflineQueuedRequest {
@@ -25,20 +25,6 @@ export interface OfflineQueuedRequest {
 interface CacheEnvelope<T> {
   savedAt: string;
   data: T;
-}
-
-let inMemorySessionToken: string | null = null;
-
-export function setNativeAuthToken(token: string | null) {
-  inMemorySessionToken = token;
-}
-
-export function getNativeAuthToken(): string | null {
-  return inMemorySessionToken;
-}
-
-export async function getAuthToken(): Promise<string | null> {
-  return inMemorySessionToken;
 }
 
 export function getCachedValue<T>(path: string): CacheEnvelope<T> | null {
@@ -104,37 +90,18 @@ export async function apiFetch<T>(
   path: string,
   options: RequestInit & { cacheable?: boolean } = {}
 ): Promise<{ data: T; fromCache: boolean; cachedAt?: string }> {
-  const token = await getAuthToken();
-  const headers = new Headers(options.headers || {});
-  if (token) {
-    headers.set('Authorization', `Bearer ${token}`);
-  }
-  if (!(options.body instanceof FormData) && !headers.has('Content-Type')) {
-    headers.set('Content-Type', 'application/json');
-  }
-
   const isGet = !options.method || options.method.toUpperCase() === 'GET';
   const cacheable = options.cacheable ?? isGet;
 
   try {
-    const res = await fetch(resolveApiUrl(path), { ...options, headers });
-    const contentType = res.headers.get('content-type') || '';
-    const json = contentType.includes('application/json')
-      ? await res.json()
-      : null;
-
-    if (!res.ok) {
-      throw new Error(json?.error || `Erro na requisição (${res.status}).`);
-    }
-
+    const data = await dispatchFirestoreApi<T>(path, options);
     if (cacheable && isGet) {
-      const savedAt = setCachedValue(path, json);
-      return { data: json as T, fromCache: false, cachedAt: savedAt };
+      const savedAt = setCachedValue(path, data);
+      return { data, fromCache: false, cachedAt: savedAt };
     }
-    return { data: json as T, fromCache: false };
+    return { data, fromCache: false };
   } catch (err) {
-    // Offline fallback strictly for read-only GET queries with explicit stale notice
-    if (cacheable && isGet && (!navigator.onLine || err instanceof TypeError)) {
+    if (cacheable && isGet && !navigator.onLine) {
       const cached = getCachedValue<T>(path);
       if (cached) {
         return { data: cached.data, fromCache: true, cachedAt: cached.savedAt };
@@ -144,15 +111,72 @@ export async function apiFetch<T>(
   }
 }
 
-export async function uploadFile(file: File): Promise<{ fileUrl: string; fileName: string }> {
-  const form = new FormData();
-  form.append('file', file);
-  const { data } = await apiFetch<{ fileUrl: string; fileName: string }>('/api/uploads', {
-    method: 'POST',
-    body: form,
-    cacheable: false,
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Falha ao ler arquivo selecionado.'));
+    reader.readAsDataURL(file);
   });
-  return data;
+}
+
+function compressImageToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const maxDim = 960;
+        let width = img.width;
+        let height = img.height;
+        if (width > maxDim || height > maxDim) {
+          const ratio = Math.min(maxDim / width, maxDim / height);
+          width = Math.max(1, Math.round(width * ratio));
+          height = Math.max(1, Math.round(height * ratio));
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          URL.revokeObjectURL(url);
+          reject(new Error('Falha ao processar imagem no navegador.'));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        let quality = 0.72;
+        let dataUrl = canvas.toDataURL('image/jpeg', quality);
+        while (dataUrl.length > 240_000 && quality > 0.3) {
+          quality -= 0.12;
+          dataUrl = canvas.toDataURL('image/jpeg', quality);
+        }
+        URL.revokeObjectURL(url);
+        resolve(dataUrl);
+      } catch {
+        URL.revokeObjectURL(url);
+        reject(new Error('Falha ao comprimir imagem.'));
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('Imagem inválida ou corrompida.'));
+    };
+    img.src = url;
+  });
+}
+
+export async function uploadFile(file: File): Promise<{ fileUrl: string; fileName: string }> {
+  if (file.type.startsWith('image/')) {
+    const dataUrl = await compressImageToDataUrl(file);
+    return { fileUrl: dataUrl, fileName: file.name };
+  }
+  if (file.size > 180 * 1024) {
+    throw new Error(
+      'Para documentos não-imagem (PDF/GLB), utilize arquivos de até 180 KB para armazenamento direto no Firestore.'
+    );
+  }
+  const dataUrl = await readFileAsDataUrl(file);
+  return { fileUrl: dataUrl, fileName: file.name };
 }
 
 export async function syncOfflineQueueToServer(): Promise<{ synced: number; failed: number }> {
@@ -180,10 +204,5 @@ export async function syncOfflineQueueToServer(): Promise<{ synced: number; fail
 }
 
 export async function buildAuthenticatedFileUrl(fileUrl: string): Promise<string> {
-  if (!fileUrl.startsWith('/api/files/')) return fileUrl;
-  const resolved = resolveApiUrl(fileUrl);
-  const token = await getAuthToken();
-  if (!token) return resolved;
-  const sep = resolved.includes('?') ? '&' : '?';
-  return `${resolved}${sep}token=${encodeURIComponent(token)}`;
+  return fileUrl;
 }

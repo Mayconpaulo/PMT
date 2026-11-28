@@ -1,0 +1,544 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ==================== PRIMITIVES & HELPERS ====================
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9._\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptStr(val, maxLen) {
+      return val == null || (val is string && val.size() <= maxLen);
+    }
+
+    function isOptInt(val) {
+      return val == null || val is int;
+    }
+
+    function isValidPbkdf2OrNull(val) {
+      return val == null || (val is string && val.size() >= 32 && val.size() <= 300 && val.matches('^pbkdf2\\$[0-9a-f]+\\$[0-9a-f]+$'));
+    }
+
+    // ==================== ENTITY VALIDATION BLUEPRINTS ====================
+    function isValidAuthDoc(data) {
+      return data.keys().hasAll(['username', 'userId', 'passwordHash', 'isActive', 'updatedAt'])
+        && data.keys().hasOnly(['username', 'userId', 'passwordHash', 'isActive', 'updatedAt'])
+        && isStr(data.username, 2, 40)
+        && data.username.matches('^[a-z0-9._\\-]+$')
+        && data.userId is int && data.userId > 0
+        && isValidPbkdf2OrNull(data.passwordHash)
+        && data.isActive is bool
+        && isStr(data.updatedAt, 10, 40);
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll([
+          'id', 'uid', 'username', 'email', 'hasPassword', 'fullName', 'warName',
+          'rank', 'role', 'isActive', 'permissions', 'notificationPrefs', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'uid', 'username', 'email', 'hasPassword', 'fullName', 'warName',
+          'rank', 'role', 'isActive', 'permissions', 'notificationPrefs', 'createdAt', 'updatedAt'
+        ])
+        && data.id is int && data.id > 0
+        && isOptStr(data.uid, 128)
+        && isOptStr(data.username, 40)
+        && isStr(data.email, 3, 120)
+        && data.hasPassword is bool
+        && isStr(data.fullName, 2, 120)
+        && isOptStr(data.warName, 60)
+        && isOptStr(data.rank, 40)
+        && data.role in ['chefe', 'adjunto', 'padrinho', 'usuario']
+        && data.isActive is bool
+        && data.permissions is map
+        && data.notificationPrefs is map
+        && isStr(data.createdAt, 10, 40)
+        && isStr(data.updatedAt, 10, 40);
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll([
+          'id', 'slug', 'name', 'description', 'imageUrl', 'model3dUrl',
+          'model3dPreset', 'fieldConfig', 'displayOrder', 'isSystem'
+        ])
+        && data.keys().hasOnly([
+          'id', 'slug', 'name', 'description', 'imageUrl', 'model3dUrl',
+          'model3dPreset', 'fieldConfig', 'displayOrder', 'isSystem'
+        ])
+        && data.id is int && data.id > 0
+        && isStr(data.slug, 2, 80)
+        && isStr(data.name, 2, 80)
+        && isOptStr(data.description, 300)
+        && isOptStr(data.imageUrl, 400)
+        && isOptStr(data.model3dUrl, 400)
+        && isOptStr(data.model3dPreset, 40)
+        && data.fieldConfig is map
+        && data.displayOrder is int
+        && data.isSystem is bool;
+    }
+
+    function isValidStatus(data) {
+      return data.keys().hasAll(['id', 'slug', 'label', 'groupType', 'colorToken', 'displayOrder', 'isActive'])
+        && data.keys().hasOnly(['id', 'slug', 'label', 'groupType', 'colorToken', 'displayOrder', 'isActive'])
+        && data.id is int && data.id > 0
+        && isStr(data.slug, 2, 80)
+        && isStr(data.label, 2, 80)
+        && data.groupType in ['available', 'maintenance', 'unavailable']
+        && isStr(data.colorToken, 2, 30)
+        && data.displayOrder is int
+        && data.isActive is bool;
+    }
+
+    function isValidVehicle(data) {
+      return data.keys().hasAll([
+          'id', 'prefix', 'categoryId', 'brand', 'model', 'year', 'plate', 'assetNumber',
+          'fuelType', 'currentKm', 'statusSlug', 'sponsorUserId', 'photos', 'notes',
+          'isDemo', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'prefix', 'categoryId', 'brand', 'model', 'year', 'plate', 'assetNumber',
+          'fuelType', 'currentKm', 'statusSlug', 'sponsorUserId', 'photos', 'notes',
+          'isDemo', 'createdAt', 'updatedAt'
+        ])
+        && data.id is int && data.id > 0
+        && isStr(data.prefix, 2, 40)
+        && data.categoryId is int && data.categoryId > 0
+        && isStr(data.brand, 1, 80)
+        && isStr(data.model, 1, 100)
+        && isOptInt(data.year)
+        && isOptStr(data.plate, 30)
+        && isOptStr(data.assetNumber, 60)
+        && isOptStr(data.fuelType, 40)
+        && data.currentKm is int && data.currentKm >= 0
+        && isStr(data.statusSlug, 2, 80)
+        && isOptInt(data.sponsorUserId)
+        && data.photos is list && data.photos.size() <= 8
+        && (data.photos.size() == 0 || (data.photos[0] is string && data.photos[0].size() <= 260000))
+        && isOptStr(data.notes, 2000)
+        && data.isDemo is bool
+        && isStr(data.createdAt, 10, 40)
+        && isStr(data.updatedAt, 10, 40);
+    }
+
+    function isValidVehicleDocument(data) {
+      return data.keys().hasAll([
+          'id', 'vehicleId', 'title', 'docType', 'fileUrl', 'fileName',
+          'uploadedById', 'uploadedByName', 'notes', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'vehicleId', 'title', 'docType', 'fileUrl', 'fileName',
+          'uploadedById', 'uploadedByName', 'notes', 'createdAt'
+        ])
+        && data.id is int && data.id > 0
+        && data.vehicleId is int && data.vehicleId > 0
+        && isStr(data.title, 1, 160)
+        && isStr(data.docType, 1, 40)
+        && isStr(data.fileUrl, 1, 260000)
+        && isStr(data.fileName, 1, 180)
+        && isOptInt(data.uploadedById)
+        && isOptStr(data.uploadedByName, 120)
+        && isOptStr(data.notes, 1000)
+        && isStr(data.createdAt, 10, 40);
+    }
+
+    function isValidOdometerLog(data) {
+      return data.keys().hasAll([
+          'id', 'vehicleId', 'previousKm', 'newKm', 'isCorrection', 'isInconsistent',
+          'recordedById', 'recordedByName', 'approvedById', 'approvedByName',
+          'notes', 'attachmentUrl', 'recordedAt', 'isDemo'
+        ])
+        && data.keys().hasOnly([
+          'id', 'vehicleId', 'previousKm', 'newKm', 'isCorrection', 'isInconsistent',
+          'recordedById', 'recordedByName', 'approvedById', 'approvedByName',
+          'notes', 'attachmentUrl', 'recordedAt', 'isDemo'
+        ])
+        && data.id is int && data.id > 0
+        && data.vehicleId is int && data.vehicleId > 0
+        && data.previousKm is int && data.previousKm >= 0
+        && data.newKm is int && data.newKm >= 0
+        && data.isCorrection is bool
+        && data.isInconsistent is bool
+        && isOptInt(data.recordedById)
+        && isStr(data.recordedByName, 1, 120)
+        && isOptInt(data.approvedById)
+        && isOptStr(data.approvedByName, 120)
+        && isOptStr(data.notes, 1000)
+        && isOptStr(data.attachmentUrl, 260000)
+        && isStr(data.recordedAt, 10, 40)
+        && data.isDemo is bool;
+    }
+
+    function isValidFuelLog(data) {
+      return data.keys().hasAll([
+          'id', 'vehicleId', 'fueledAt', 'odometerKm', 'liters', 'totalValue',
+          'station', 'recordedById', 'recordedByName', 'calculatedKmPerL',
+          'anomalyNote', 'notes', 'attachmentUrl', 'isDemo', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'vehicleId', 'fueledAt', 'odometerKm', 'liters', 'totalValue',
+          'station', 'recordedById', 'recordedByName', 'calculatedKmPerL',
+          'anomalyNote', 'notes', 'attachmentUrl', 'isDemo', 'createdAt'
+        ])
+        && data.id is int && data.id > 0
+        && data.vehicleId is int && data.vehicleId > 0
+        && isStr(data.fueledAt, 10, 40)
+        && data.odometerKm is int && data.odometerKm >= 0
+        && isStr(data.liters, 1, 30)
+        && isStr(data.totalValue, 1, 30)
+        && isStr(data.station, 1, 120)
+        && isOptInt(data.recordedById)
+        && isStr(data.recordedByName, 1, 120)
+        && isOptStr(data.calculatedKmPerL, 30)
+        && isOptStr(data.anomalyNote, 300)
+        && isOptStr(data.notes, 1000)
+        && isOptStr(data.attachmentUrl, 260000)
+        && data.isDemo is bool
+        && isStr(data.createdAt, 10, 40);
+    }
+
+    function isValidMaintenancePlan(data) {
+      return data.keys().hasAll([
+          'id', 'name', 'description', 'vehicleId', 'categoryId', 'intervalMonths',
+          'intervalDays', 'intervalKm', 'alertLeadDays', 'alertLeadKm',
+          'lastExecutionDate', 'lastExecutionKm', 'nextDueDate', 'nextDueKm',
+          'responsibleUserId', 'statusOverride', 'isActive', 'isDemo', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'name', 'description', 'vehicleId', 'categoryId', 'intervalMonths',
+          'intervalDays', 'intervalKm', 'alertLeadDays', 'alertLeadKm',
+          'lastExecutionDate', 'lastExecutionKm', 'nextDueDate', 'nextDueKm',
+          'responsibleUserId', 'statusOverride', 'isActive', 'isDemo', 'createdAt', 'updatedAt'
+        ])
+        && data.id is int && data.id > 0
+        && isStr(data.name, 2, 140)
+        && isOptStr(data.description, 600)
+        && isOptInt(data.vehicleId)
+        && isOptInt(data.categoryId)
+        && isOptInt(data.intervalMonths)
+        && isOptInt(data.intervalDays)
+        && isOptInt(data.intervalKm)
+        && data.alertLeadDays is int && data.alertLeadDays >= 0
+        && data.alertLeadKm is int && data.alertLeadKm >= 0
+        && isOptStr(data.lastExecutionDate, 40)
+        && isOptInt(data.lastExecutionKm)
+        && isOptStr(data.nextDueDate, 40)
+        && isOptInt(data.nextDueKm)
+        && isOptInt(data.responsibleUserId)
+        && isOptStr(data.statusOverride, 40)
+        && data.isActive is bool
+        && data.isDemo is bool
+        && isStr(data.createdAt, 10, 40)
+        && isStr(data.updatedAt, 10, 40);
+    }
+
+    function isValidMaintenanceLog(data) {
+      return data.keys().hasAll([
+          'id', 'planId', 'vehicleId', 'serviceName', 'serviceDate', 'serviceKm',
+          'cost', 'performedById', 'performedByName', 'approvedById', 'approvedByName',
+          'notes', 'attachmentUrl', 'isDemo', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'planId', 'vehicleId', 'serviceName', 'serviceDate', 'serviceKm',
+          'cost', 'performedById', 'performedByName', 'approvedById', 'approvedByName',
+          'notes', 'attachmentUrl', 'isDemo', 'createdAt'
+        ])
+        && data.id is int && data.id > 0
+        && isOptInt(data.planId)
+        && data.vehicleId is int && data.vehicleId > 0
+        && isStr(data.serviceName, 2, 160)
+        && isStr(data.serviceDate, 8, 40)
+        && data.serviceKm is int && data.serviceKm >= 0
+        && isOptStr(data.cost, 30)
+        && isOptInt(data.performedById)
+        && isStr(data.performedByName, 1, 120)
+        && isOptInt(data.approvedById)
+        && isOptStr(data.approvedByName, 120)
+        && isOptStr(data.notes, 1000)
+        && isOptStr(data.attachmentUrl, 260000)
+        && data.isDemo is bool
+        && isStr(data.createdAt, 10, 40);
+    }
+
+    function isValidStatusHistory(data) {
+      return data.keys().hasAll([
+          'id', 'vehicleId', 'previousSlug', 'newSlug', 'previousLabel', 'newLabel',
+          'changedById', 'changedByName', 'justification', 'createdAt', 'isDemo'
+        ])
+        && data.keys().hasOnly([
+          'id', 'vehicleId', 'previousSlug', 'newSlug', 'previousLabel', 'newLabel',
+          'changedById', 'changedByName', 'justification', 'createdAt', 'isDemo'
+        ])
+        && data.id is int && data.id > 0
+        && data.vehicleId is int && data.vehicleId > 0
+        && isStr(data.previousSlug, 1, 80)
+        && isStr(data.newSlug, 1, 80)
+        && isStr(data.previousLabel, 1, 80)
+        && isStr(data.newLabel, 1, 80)
+        && isOptInt(data.changedById)
+        && isStr(data.changedByName, 1, 120)
+        && isStr(data.justification, 1, 1000)
+        && isStr(data.createdAt, 10, 40)
+        && data.isDemo is bool;
+    }
+
+    function isValidChangeRequest(data) {
+      return data.keys().hasAll([
+          'id', 'vehicleId', 'requestType', 'fieldName', 'currentValue', 'proposedValue',
+          'justification', 'attachmentUrl', 'status', 'requestedById', 'requestedByName',
+          'reviewedById', 'reviewedByName', 'decisionJustification', 'offlineClientId',
+          'requestedAt', 'reviewedAt', 'isDemo'
+        ])
+        && data.keys().hasOnly([
+          'id', 'vehicleId', 'requestType', 'fieldName', 'currentValue', 'proposedValue',
+          'justification', 'attachmentUrl', 'status', 'requestedById', 'requestedByName',
+          'reviewedById', 'reviewedByName', 'decisionJustification', 'offlineClientId',
+          'requestedAt', 'reviewedAt', 'isDemo'
+        ])
+        && data.id is int && data.id > 0
+        && data.vehicleId is int && data.vehicleId > 0
+        && data.requestType in ['odometer', 'status', 'oil_change', 'maintenance', 'vehicle_data', 'fuel']
+        && isOptStr(data.fieldName, 80)
+        && (data.currentValue == null || data.currentValue is map)
+        && data.proposedValue is map
+        && isStr(data.justification, 2, 1500)
+        && isOptStr(data.attachmentUrl, 260000)
+        && data.status in ['pendente', 'aprovada', 'rejeitada', 'correcao_solicitada']
+        && isOptInt(data.requestedById)
+        && isStr(data.requestedByName, 1, 120)
+        && isOptInt(data.reviewedById)
+        && isOptStr(data.reviewedByName, 120)
+        && isOptStr(data.decisionJustification, 1500)
+        && isOptStr(data.offlineClientId, 100)
+        && isStr(data.requestedAt, 10, 40)
+        && isOptStr(data.reviewedAt, 40)
+        && data.isDemo is bool;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll([
+          'id', 'entityType', 'entityId', 'action', 'actorId', 'actorLabel',
+          'justification', 'previousData', 'newData', 'createdAt', 'isDemo'
+        ])
+        && data.keys().hasOnly([
+          'id', 'entityType', 'entityId', 'action', 'actorId', 'actorLabel',
+          'justification', 'previousData', 'newData', 'createdAt', 'isDemo'
+        ])
+        && data.id is int && data.id > 0
+        && isStr(data.entityType, 1, 60)
+        && isOptStr(data.entityId, 60)
+        && isStr(data.action, 1, 80)
+        && isOptInt(data.actorId)
+        && isStr(data.actorLabel, 1, 160)
+        && isOptStr(data.justification, 1000)
+        && (data.previousData == null || data.previousData is map)
+        && (data.newData == null || data.newData is map)
+        && isStr(data.createdAt, 10, 40)
+        && data.isDemo is bool;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll([
+          'id', 'userId', 'type', 'title', 'message', 'linkPath', 'dedupeKey', 'isRead', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'userId', 'type', 'title', 'message', 'linkPath', 'dedupeKey', 'isRead', 'createdAt'
+        ])
+        && data.id is int && data.id > 0
+        && data.userId is int && data.userId > 0
+        && isStr(data.type, 1, 60)
+        && isStr(data.title, 1, 180)
+        && isStr(data.message, 1, 600)
+        && isOptStr(data.linkPath, 120)
+        && isOptStr(data.dedupeKey, 140)
+        && data.isRead is bool
+        && isStr(data.createdAt, 10, 40);
+    }
+
+    // ==================== COLLECTION RULES ====================
+
+    // Connection probe document
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+    }
+
+    // Isolated salted PBKDF2-SHA256 credential store — NEVER listable
+    match /pmt_auth/{username} {
+      allow get: if isValidId(username);
+      allow list: if false;
+      allow create: if isValidId(username) && isValidAuthDoc(incoming()) && incoming().username == username;
+      allow update: if isValidId(username)
+        && isValidAuthDoc(incoming())
+        && incoming().username == existing().username
+        && incoming().userId == existing().userId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['passwordHash', 'isActive', 'updatedAt']);
+      allow delete: if isValidId(username) && username != 'chefe';
+    }
+
+    match /pmt_users/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if request.query.limit <= 500;
+      allow create: if isValidId(userId) && isValidUser(incoming());
+      allow update: if isValidId(userId)
+        && isValidUser(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'username', 'hasPassword', 'fullName', 'warName', 'rank',
+          'role', 'isActive', 'permissions', 'notificationPrefs', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /pmt_categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if request.query.limit <= 500;
+      allow create: if isValidId(categoryId) && isValidCategory(incoming());
+      allow update: if isValidId(categoryId)
+        && isValidCategory(incoming())
+        && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'description', 'imageUrl', 'model3dUrl', 'model3dPreset', 'fieldConfig', 'displayOrder'
+        ]);
+      allow delete: if false;
+    }
+
+    match /pmt_statuses/{statusId} {
+      allow get: if isValidId(statusId);
+      allow list: if request.query.limit <= 500;
+      allow create: if isValidId(statusId) && isValidStatus(incoming());
+      allow update: if isValidId(statusId)
+        && isValidStatus(incoming())
+        && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly(['label', 'groupType', 'colorToken', 'displayOrder', 'isActive']);
+      allow delete: if false;
+    }
+
+    match /pmt_vehicles/{vehicleId} {
+      allow get: if isValidId(vehicleId);
+      allow list: if request.query.limit <= 500;
+      allow create: if isValidId(vehicleId) && isValidVehicle(incoming());
+      allow update: if isValidId(vehicleId)
+        && isValidVehicle(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'prefix', 'categoryId', 'brand', 'model', 'year', 'plate', 'assetNumber',
+          'fuelType', 'currentKm', 'statusSlug', 'sponsorUserId', 'photos', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isValidId(vehicleId) && existing().isDemo == true;
+    }
+
+    match /pmt_vehicle_documents/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if request.query.limit <= 500;
+      allow create: if isValidId(docId) && isValidVehicleDocument(incoming());
+      allow update: if false;
+      allow delete: if isValidId(docId);
+    }
+
+    match /pmt_odometer_logs/{logId} {
+      allow get: if isValidId(logId);
+      allow list: if request.query.limit <= 500;
+      allow create: if isValidId(logId) && isValidOdometerLog(incoming());
+      allow update: if false;
+      allow delete: if isValidId(logId) && existing().isDemo == true;
+    }
+
+    match /pmt_fuel_logs/{logId} {
+      allow get: if isValidId(logId);
+      allow list: if request.query.limit <= 500;
+      allow create: if isValidId(logId) && isValidFuelLog(incoming());
+      allow update: if false;
+      allow delete: if isValidId(logId) && existing().isDemo == true;
+    }
+
+    match /pmt_maintenance_plans/{planId} {
+      allow get: if isValidId(planId);
+      allow list: if request.query.limit <= 500;
+      allow create: if isValidId(planId) && isValidMaintenancePlan(incoming());
+      allow update: if isValidId(planId)
+        && isValidMaintenancePlan(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'description', 'intervalMonths', 'intervalDays', 'intervalKm',
+          'alertLeadDays', 'alertLeadKm', 'lastExecutionDate', 'lastExecutionKm',
+          'nextDueDate', 'nextDueKm', 'responsibleUserId', 'statusOverride', 'isActive', 'updatedAt'
+        ]);
+      allow delete: if isValidId(planId) && existing().isDemo == true;
+    }
+
+    match /pmt_maintenance_logs/{logId} {
+      allow get: if isValidId(logId);
+      allow list: if request.query.limit <= 500;
+      allow create: if isValidId(logId) && isValidMaintenanceLog(incoming());
+      allow update: if false;
+      allow delete: if isValidId(logId) && existing().isDemo == true;
+    }
+
+    match /pmt_status_history/{histId} {
+      allow get: if isValidId(histId);
+      allow list: if request.query.limit <= 500;
+      allow create: if isValidId(histId) && isValidStatusHistory(incoming());
+      allow update: if false;
+      allow delete: if isValidId(histId) && existing().isDemo == true;
+    }
+
+    match /pmt_change_requests/{reqId} {
+      allow get: if isValidId(reqId);
+      allow list: if request.query.limit <= 500;
+      allow create: if isValidId(reqId)
+        && isValidChangeRequest(incoming())
+        && incoming().status == 'pendente';
+      allow update: if isValidId(reqId)
+        && isValidChangeRequest(incoming())
+        && existing().status in ['pendente', 'correcao_solicitada']
+        && incoming().id == existing().id
+        && incoming().vehicleId == existing().vehicleId
+        && incoming().requestedAt == existing().requestedAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'reviewedById', 'reviewedByName', 'decisionJustification', 'reviewedAt'
+        ]);
+      allow delete: if isValidId(reqId) && existing().isDemo == true;
+    }
+
+    // Immutable append-only audit trail
+    match /pmt_audit_logs/{logId} {
+      allow get: if isValidId(logId);
+      allow list: if request.query.limit <= 500;
+      allow create: if isValidId(logId) && isValidAuditLog(incoming());
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    match /pmt_notifications/{notifId} {
+      allow get: if isValidId(notifId);
+      allow list: if request.query.limit <= 500;
+      allow create: if isValidId(notifId) && isValidNotification(incoming());
+      allow update: if isValidId(notifId)
+        && isValidNotification(incoming())
+        && incoming().id == existing().id
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['isRead']);
+      allow delete: if false;
+    }
+  }
+}
