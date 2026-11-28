@@ -8,6 +8,7 @@ import type {
   VehicleRecord,
   VehicleStatusConfig,
 } from '../types/fleet';
+import { VehicleStageImage } from '../components/VehicleStageImage';
 
 interface VehiclesPageProps {
   initialCategoryId?: number | null;
@@ -310,13 +311,12 @@ export const VehiclesPage: React.FC<VehiclesPageProps> = ({
                 onClick={() => onSelectVehicle(v.id)}
                 className="text-left rounded-xl border border-white/[0.07] bg-[#14181D] hover:bg-[#191E24] p-4 flex items-center gap-4 transition-colors cursor-pointer"
               >
-                <div className="w-20 h-14 shrink-0 flex items-center justify-center">
+                <div className="w-32 h-[88px] sm:w-36 sm:h-24 shrink-0">
                   {v.categoryImageUrl && (
-                    <img
+                    <VehicleStageImage
                       src={v.categoryImageUrl}
-                      alt={v.categoryName}
-                      referrerPolicy="no-referrer"
-                      className="max-h-full max-w-full object-contain"
+                      alt={v.categoryName || 'Viatura'}
+                      size="card"
                     />
                   )}
                 </div>
@@ -372,14 +372,15 @@ export const VehiclesPage: React.FC<VehiclesPageProps> = ({
                     className="hover:bg-white/[0.03] transition-colors cursor-pointer"
                   >
                     <td className="py-3 px-4 font-mono-num font-semibold text-[#F3F5F7] whitespace-nowrap">
-                      <div className="flex items-center gap-2.5">
+                      <div className="flex items-center gap-3">
                         {v.categoryImageUrl && (
-                          <img
-                            src={v.categoryImageUrl}
-                            alt=""
-                            referrerPolicy="no-referrer"
-                            className="w-10 h-7 object-contain shrink-0"
-                          />
+                          <div className="w-20 h-12 shrink-0">
+                            <VehicleStageImage
+                              src={v.categoryImageUrl}
+                              alt=""
+                              size="compact"
+                            />
+                          </div>
                         )}
                         <div>
                           <div>{v.prefix}</div>

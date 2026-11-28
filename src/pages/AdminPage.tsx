@@ -23,6 +23,7 @@ import {
   VehicleRecord,
   VehicleStatusConfig,
 } from '../types/fleet';
+import { VehicleStageImage } from '../components/VehicleStageImage';
 
 type AdminTab = 'users' | 'categories' | 'statuses' | 'import' | 'system';
 
@@ -581,13 +582,12 @@ export const AdminPage: React.FC = () => {
                 className="rounded-xl border border-white/[0.07] bg-[#14181D] p-5 flex items-center justify-between gap-4"
               >
                 <div className="flex items-center gap-4 min-w-0">
-                  <div className="w-20 h-14 shrink-0 flex items-center justify-center">
+                  <div className="w-32 h-20 shrink-0">
                     {c.imageUrl && (
-                      <img
+                      <VehicleStageImage
                         src={c.imageUrl}
                         alt={c.name}
-                        referrerPolicy="no-referrer"
-                        className="max-h-full max-w-full object-contain"
+                        size="card"
                       />
                     )}
                   </div>

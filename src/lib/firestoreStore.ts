@@ -544,8 +544,27 @@ export async function ensureFirestoreDefaults(): Promise<void> {
       await createDocById('pmt_auth', 'chefe', authDoc);
     }
 
-    // 2. Default 4 Vehicle Categories (preserving our 4 ultra-realistic transparent PNGs)
+    // 2. Default 5 Vehicle Categories (preserving transparent PNGs + Blindados)
     const existingCats = await listCollection<VehicleCategory>('pmt_categories');
+    const blindadosCategory: VehicleCategory = {
+      id: 5,
+      slug: 'blindados',
+      name: 'Blindados',
+      description: 'Viaturas blindadas de transporte de pessoal e emprego tático (VBTP-MR).',
+      imageUrl: '/images/cat-blindado.png',
+      model3dUrl: null,
+      model3dPreset: 'blindado',
+      fieldConfig: {
+        requirePlate: false,
+        requireAssetNumber: true,
+        showPlate: true,
+        showAssetNumber: true,
+        defaultFuelType: 'Diesel S10',
+      },
+      displayOrder: 5,
+      isSystem: true,
+    };
+
     if (existingCats.length === 0) {
       const defaultCats: VehicleCategory[] = [
         {
@@ -620,8 +639,17 @@ export async function ensureFirestoreDefaults(): Promise<void> {
           displayOrder: 4,
           isSystem: true,
         },
+        blindadosCategory,
       ];
       await Promise.all(defaultCats.map((c) => createDocById('pmt_categories', String(c.id), c)));
+    } else if (!existingCats.some((c) => c.slug === 'blindados')) {
+      const nextId = Math.max(5, ...existingCats.map((c) => c.id + 1));
+      const nextOrder = Math.max(5, ...existingCats.map((c) => c.displayOrder + 1));
+      await createDocById('pmt_categories', String(nextId), {
+        ...blindadosCategory,
+        id: nextId,
+        displayOrder: nextOrder,
+      });
     }
 
     // 3. Default 5 Operational Statuses

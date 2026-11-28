@@ -5,6 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Box, Info, RotateCcw, Image as ImageIcon } from 'lucide-react';
 import { resolveApiUrl } from '../lib/api';
+import { VehicleStageImage } from './VehicleStageImage';
 
 interface Vehicle3DViewerProps {
   categoryName: string;
@@ -194,6 +195,46 @@ function buildTechnicalVehicleSilhouette(preset: string): THREE.Group {
     addWheel(0.82, 0.38, 1.22, 0.38, 0.28);
     addWheel(-0.82, 0.38, -1.18, 0.38, 0.28);
     addWheel(0.82, 0.38, -1.18, 0.38, 0.28);
+  } else if (preset === 'blindado' || preset === 'blindados') {
+    // VBTP-MR Guarani 6x6 armored hull + REMAX turret silhouette
+    const lowerHull = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.72, 4.7), bodyMat);
+    lowerHull.position.set(0, 1.02, 0);
+    lowerHull.castShadow = true;
+    group.add(lowerHull);
+
+    const upperHull = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.62, 4.15), bodyMat);
+    upperHull.position.set(0, 1.62, -0.15);
+    upperHull.castShadow = true;
+    group.add(upperHull);
+
+    const noseSlope = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.56, 0.95), bodyMat);
+    noseSlope.position.set(0, 1.38, 2.02);
+    noseSlope.rotation.x = 0.42;
+    noseSlope.castShadow = true;
+    group.add(noseSlope);
+
+    const turretBase = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 0.38, 16), darkMetalMat);
+    turretBase.position.set(0, 2.12, 0.25);
+    turretBase.castShadow = true;
+    group.add(turretBase);
+
+    const gunBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.45, 12), darkMetalMat);
+    gunBarrel.rotation.x = Math.PI / 2;
+    gunBarrel.position.set(0, 2.24, 1.05);
+    group.add(gunBarrel);
+
+    const hlL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.08), lampMat);
+    hlL.position.set(-0.74, 1.44, 2.42);
+    const hlR = hlL.clone();
+    hlR.position.x = 0.74;
+    group.add(hlL, hlR);
+
+    addWheel(-1.08, 0.52, 1.55, 0.52, 0.4);
+    addWheel(1.08, 0.52, 1.55, 0.52, 0.4);
+    addWheel(-1.08, 0.52, 0.0, 0.52, 0.4);
+    addWheel(1.08, 0.52, 0.0, 0.52, 0.4);
+    addWheel(-1.08, 0.52, -1.55, 0.52, 0.4);
+    addWheel(1.08, 0.52, -1.55, 0.52, 0.4);
   } else {
     // Marrua 4x4 tactical jeep silhouette
     const hull = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.68, 3.35), bodyMat);
@@ -524,15 +565,14 @@ export const Vehicle3DViewer: React.FC<Vehicle3DViewerProps> = ({
   return (
     <div className="relative rounded-xl border border-white/[0.07] bg-[#13171B] overflow-hidden">
       {/* Main transparent stage */}
-      <div className="relative h-[280px] sm:h-[340px] lg:h-[380px] w-full flex items-center justify-center">
+      <div className="relative h-[310px] sm:h-[380px] lg:h-[430px] w-full flex items-center justify-center">
         {viewMode === 'static' ? (
-          <div className="flex flex-col items-center justify-center w-full h-full px-6 py-4 select-none">
+          <div className="flex flex-col items-center justify-center w-full h-full select-none">
             {fallbackImageUrl ? (
-              <img
+              <VehicleStageImage
                 src={fallbackImageUrl}
                 alt={`Imagem estática da categoria ${categoryName}`}
-                referrerPolicy="no-referrer"
-                className="max-h-[220px] sm:max-h-[270px] w-auto object-contain transition-transform duration-300"
+                size="dossier"
               />
             ) : (
               <div className="flex flex-col items-center gap-2 text-[#8D96A0]">

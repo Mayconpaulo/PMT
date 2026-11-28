@@ -13,6 +13,7 @@ import { apiFetch } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import type { FleetOverviewSummary } from '../types/fleet';
 import type { NavSection } from '../components/Layout';
+import { VehicleStageImage } from '../components/VehicleStageImage';
 
 interface FleetOverviewPageProps {
   onSelectCategory: (categoryId: number) => void;
@@ -239,36 +240,48 @@ export const FleetOverviewPage: React.FC<FleetOverviewPageProps> = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-5">
-          {summary.categories.map((cat) => {
+          {summary.categories.map((cat, idx) => {
             const total = cat.stats?.total ?? 0;
             const available = cat.stats?.available ?? 0;
             const maintenance = cat.stats?.maintenance ?? 0;
             const unavailable = cat.stats?.unavailable ?? 0;
             const availPct = total > 0 ? Math.round((available / total) * 100) : 0;
+            const isFeaturedLast =
+              summary.categories.length % 2 === 1 && idx === summary.categories.length - 1;
 
             return (
               <button
                 key={cat.id}
                 type="button"
                 onClick={() => onSelectCategory(cat.id)}
-                className="group text-left rounded-xl border border-white/[0.07] bg-[#14181D] hover:border-[#5D7445]/55 hover:bg-[#171C22] transition-all duration-200 overflow-hidden flex flex-col cursor-pointer"
+                className={`group text-left rounded-xl border border-white/[0.07] bg-[#14181D] hover:border-[#5D7445]/55 hover:bg-[#171C22] transition-all duration-200 overflow-hidden flex flex-col cursor-pointer ${
+                  isFeaturedLast ? 'md:col-span-2' : ''
+                }`}
               >
-                {/* Transparent PNG Vehicle Stage — zero backdrop/scenery */}
-                <div className="relative h-52 sm:h-60 w-full flex items-center justify-center px-6 pt-6 pb-2 overflow-hidden">
+                {/* Transparent PNG Vehicle Stage — imposing scale with grounded tire contact shadow */}
+                <div
+                  className={`relative w-full overflow-hidden ${
+                    isFeaturedLast
+                      ? 'h-72 sm:h-[340px] lg:h-[370px]'
+                      : 'h-64 sm:h-[300px] lg:h-[330px]'
+                  }`}
+                >
                   {cat.imageUrl ? (
-                    <img
+                    <VehicleStageImage
                       src={cat.imageUrl}
                       alt={`Viatura da categoria ${cat.name}`}
-                      referrerPolicy="no-referrer"
-                      className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+                      size={isFeaturedLast ? 'dossier' : 'hero'}
+                      interactive
                     />
                   ) : (
-                    <div className="text-xs text-[#7E8791]">Sem imagem configurada</div>
+                    <div className="w-full h-full flex items-center justify-center text-xs text-[#7E8791]">
+                      Sem imagem configurada
+                    </div>
                   )}
                 </div>
 
                 {/* Category Metadata & Real Availability Indicator */}
-                <div className="px-6 pb-5 pt-2 space-y-3 border-t border-white/[0.05]">
+                <div className="px-6 pb-5 pt-3.5 space-y-3 border-t border-white/[0.05]">
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
                       <h3 className="font-display text-xl font-semibold text-[#F3F5F7] group-hover:text-white transition-colors truncate">
