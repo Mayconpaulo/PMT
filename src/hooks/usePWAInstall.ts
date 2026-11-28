@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { apiFetch } from '../lib/api';
+import { apiFetch, resolveApiUrl } from '../lib/api';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -85,7 +85,7 @@ export async function subscribeBrowserPush(): Promise<{ ok: boolean; message: st
     };
   }
 
-  const vapidResp = await fetch('/api/push/vapid-key').then((r) => r.json());
+  const vapidResp = await fetch(resolveApiUrl('/api/push/vapid-key')).then((r) => r.json());
   if (!vapidResp?.configured || !vapidResp?.publicKey) {
     return {
       ok: false,

@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Box, Info, RotateCcw, Image as ImageIcon } from 'lucide-react';
+import { resolveApiUrl } from '../lib/api';
 
 interface Vehicle3DViewerProps {
   categoryName: string;
@@ -436,7 +437,7 @@ export const Vehicle3DViewer: React.FC<Vehicle3DViewerProps> = ({
       setLoadError(null);
       const loader = new GLTFLoader();
       loader.load(
-        model3dUrl,
+        resolveApiUrl(model3dUrl),
         (gltf) => {
           if (disposed) return;
           const model = gltf.scene;

@@ -2,6 +2,12 @@ import { auth } from './firebase';
 
 const CACHE_PREFIX = 'siga_pmt_cache_v1:';
 const QUEUE_KEY = 'siga_pmt_offline_queue_v1';
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
+
+export function resolveApiUrl(path: string): string {
+  if (!API_BASE_URL || !path.startsWith('/api/')) return path;
+  return `${API_BASE_URL}${path}`;
+}
 
 export interface OfflineQueuedRequest {
   id: string;
@@ -105,7 +111,7 @@ export async function apiFetch<T>(
   const cacheable = options.cacheable ?? isGet;
 
   try {
-    const res = await fetch(path, { ...options, headers });
+    const res = await fetch(resolveApiUrl(path), { ...options, headers });
     const contentType = res.headers.get('content-type') || '';
     const json = contentType.includes('application/json')
       ? await res.json()
@@ -169,8 +175,9 @@ export async function syncOfflineQueueToServer(): Promise<{ synced: number; fail
 
 export async function buildAuthenticatedFileUrl(fileUrl: string): Promise<string> {
   if (!fileUrl.startsWith('/api/files/')) return fileUrl;
+  const resolved = resolveApiUrl(fileUrl);
   const token = await getAuthToken();
-  if (!token) return fileUrl;
-  const sep = fileUrl.includes('?') ? '&' : '?';
-  return `${fileUrl}${sep}token=${encodeURIComponent(token)}`;
+  if (!token) return resolved;
+  const sep = resolved.includes('?') ? '&' : '?';
+  return `${resolved}${sep}token=${encodeURIComponent(token)}`;
 }
