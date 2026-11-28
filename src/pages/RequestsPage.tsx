@@ -124,7 +124,7 @@ export const RequestsPage: React.FC<{ onOpenVehicle: (id: number) => void }> = (
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <h1 className="font-display text-2xl font-semibold text-[#F3F5F7]">
+        <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
           Solicitações e Aprovações
         </h1>
         <p className="text-xs text-[#8D96A0]">
@@ -134,7 +134,7 @@ export const RequestsPage: React.FC<{ onOpenVehicle: (id: number) => void }> = (
 
       {/* Offline Queue Section */}
       {offlineQueue.length > 0 && (
-        <div className="rounded-xl border border-amber-500/25 bg-amber-950/20 p-5 space-y-3">
+        <div className="rounded-sm border border-amber-500/25 bg-amber-950/20 p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs font-semibold text-amber-200">
               <WifiOff className="w-4 h-4 text-amber-400" />
@@ -148,7 +148,7 @@ export const RequestsPage: React.FC<{ onOpenVehicle: (id: number) => void }> = (
                   setOfflineQueue(getOfflineQueue());
                   await loadRequests();
                 }}
-                className="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-xs font-medium text-amber-100 cursor-pointer"
+                className="px-3 py-1.5 rounded-sm bg-amber-500/20 hover:bg-amber-500/30 text-xs font-medium text-amber-100 cursor-pointer"
               >
                 Enviar fila para aprovação
               </button>
@@ -191,10 +191,10 @@ export const RequestsPage: React.FC<{ onOpenVehicle: (id: number) => void }> = (
             key={f.val}
             type="button"
             onClick={() => setStatusFilter(f.val)}
-            className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-3.5 py-2 rounded-sm text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               statusFilter === f.val
-                ? 'bg-[#4A5D36] text-white'
-                : 'bg-[#14181D] border border-white/[0.07] text-[#9BA3AC] hover:text-white'
+                ? 'bg-[#5B7042] text-white'
+                : 'bg-[#0B0D10] border border-white/[0.07] text-[#9BA3AC] hover:text-white'
             }`}
           >
             {f.label}
@@ -203,7 +203,7 @@ export const RequestsPage: React.FC<{ onOpenVehicle: (id: number) => void }> = (
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-500/25 bg-red-950/20 px-4 py-3 text-xs text-red-200">
+        <div className="rounded-sm border border-red-500/25 bg-red-950/20 px-4 py-3 text-xs text-red-200">
           {error}
         </div>
       )}
@@ -211,11 +211,11 @@ export const RequestsPage: React.FC<{ onOpenVehicle: (id: number) => void }> = (
       {loading ? (
         <div className="space-y-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-28 rounded-xl bg-[#14181D] animate-pulse" />
+            <div key={i} className="h-28 rounded-sm bg-[#0B0D10] animate-pulse" />
           ))}
         </div>
       ) : requests.length === 0 ? (
-        <div className="rounded-xl border border-white/[0.07] bg-[#14181D] p-10 text-center text-xs text-[#8D96A0]">
+        <div className="rounded-sm border border-white/[0.07] bg-[#0B0D10] p-10 text-center text-xs text-[#8D96A0]">
           Nenhuma solicitação encontrada para este filtro.
         </div>
       ) : (
@@ -228,7 +228,7 @@ export const RequestsPage: React.FC<{ onOpenVehicle: (id: number) => void }> = (
             return (
               <div
                 key={req.id}
-                className="rounded-xl border border-white/[0.07] bg-[#14181D] p-5 space-y-4"
+                className="rounded-sm border border-white/[0.07] bg-[#0B0D10] p-5 space-y-4"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="space-y-1">
@@ -236,7 +236,7 @@ export const RequestsPage: React.FC<{ onOpenVehicle: (id: number) => void }> = (
                       <button
                         type="button"
                         onClick={() => onOpenVehicle(req.vehicleId)}
-                        className="font-mono-num font-semibold text-sm text-[#F3F5F7] hover:text-[#A5C088] cursor-pointer"
+                        className="font-mono-num font-semibold text-sm text-[#F3F5F7] hover:text-[#A2BC7C] cursor-pointer"
                       >
                         {req.vehiclePrefix}
                       </button>
@@ -261,7 +261,7 @@ export const RequestsPage: React.FC<{ onOpenVehicle: (id: number) => void }> = (
                           setActiveReq(req);
                           setDecision('aprovada');
                         }}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#4A5D36] hover:bg-[#576D40] text-xs font-medium text-white cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-[#5B7042] hover:bg-[#6A824E] text-xs font-medium text-white cursor-pointer"
                       >
                         <Check className="w-3.5 h-3.5" />
                         Aprovar
@@ -272,7 +272,7 @@ export const RequestsPage: React.FC<{ onOpenVehicle: (id: number) => void }> = (
                           setActiveReq(req);
                           setDecision('correcao_solicitada');
                         }}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/10 bg-[#1B2027] hover:bg-[#232A33] text-xs font-medium text-[#D7DDE4] cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm border border-white/10 bg-[#121519] hover:bg-[#191D23] text-xs font-medium text-[#D7DDE4] cursor-pointer"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                         Correção
@@ -283,7 +283,7 @@ export const RequestsPage: React.FC<{ onOpenVehicle: (id: number) => void }> = (
                           setActiveReq(req);
                           setDecision('rejeitada');
                         }}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-500/30 bg-red-950/30 hover:bg-red-950/50 text-xs font-medium text-red-200 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm border border-red-500/30 bg-red-950/30 hover:bg-red-950/50 text-xs font-medium text-red-200 cursor-pointer"
                       >
                         <X className="w-3.5 h-3.5" />
                         Rejeitar
@@ -292,7 +292,7 @@ export const RequestsPage: React.FC<{ onOpenVehicle: (id: number) => void }> = (
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs bg-[#101418] rounded-lg p-3.5 border border-white/[0.05]">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs bg-[#090B0D] rounded-sm p-3.5 border border-white/[0.05]">
                   <div>
                     <div className="text-[11px] text-[#7E8791] mb-0.5">Informação anterior</div>
                     <div className="font-mono-num text-[#B6BEC7]">
@@ -323,7 +323,7 @@ export const RequestsPage: React.FC<{ onOpenVehicle: (id: number) => void }> = (
                         a.rel = 'noopener noreferrer';
                         a.click();
                       }}
-                      className="inline-flex items-center gap-1 text-[#A5C088] hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[#A2BC7C] hover:underline cursor-pointer"
                     >
                       Visualizar comprovante anexo
                       <ExternalLink className="w-3 h-3" />
@@ -353,7 +353,7 @@ export const RequestsPage: React.FC<{ onOpenVehicle: (id: number) => void }> = (
       {/* Decision Modal */}
       {activeReq && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-          <div className="w-full max-w-md rounded-xl border border-white/10 bg-[#14181D] overflow-hidden">
+          <div className="w-full max-w-md rounded-sm border border-white/10 bg-[#0B0D10] overflow-hidden">
             <div className="px-6 py-4 border-b border-white/[0.07] flex items-center justify-between">
               <h2 className="font-display text-base font-semibold text-[#F3F5F7]">
                 {decision === 'aprovada'
@@ -388,24 +388,24 @@ export const RequestsPage: React.FC<{ onOpenVehicle: (id: number) => void }> = (
                   value={decisionText}
                   onChange={(e) => setDecisionText(e.target.value)}
                   placeholder="Registre o despacho ou observação da análise..."
-                  className="w-full p-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                  className="w-full p-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                 />
               </div>
               <div className="flex justify-end gap-2.5 pt-2">
                 <button
                   type="button"
                   onClick={() => setActiveReq(null)}
-                  className="px-4 py-2 rounded-lg border border-white/10 text-xs text-[#B6BEC7]"
+                  className="px-4 py-2 rounded-sm border border-white/10 text-xs text-[#B6BEC7]"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={savingDecision}
-                  className={`px-5 py-2 rounded-lg text-xs font-medium text-white cursor-pointer ${
+                  className={`px-5 py-2 rounded-sm text-xs font-medium text-white cursor-pointer ${
                     decision === 'rejeitada'
                       ? 'bg-red-700 hover:bg-red-600'
-                      : 'bg-[#4A5D36] hover:bg-[#576D40]'
+                      : 'bg-[#5B7042] hover:bg-[#6A824E]'
                   }`}
                 >
                   {savingDecision ? 'Processando...' : 'Confirmar decisão'}

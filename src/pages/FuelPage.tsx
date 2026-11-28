@@ -140,7 +140,7 @@ export const FuelPage: React.FC<{ onOpenVehicle: (id: number) => void }> = ({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="font-display text-2xl font-semibold text-[#F3F5F7]">
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
             Controle de Abastecimento
           </h1>
           <p className="text-xs text-[#8D96A0]">
@@ -154,7 +154,7 @@ export const FuelPage: React.FC<{ onOpenVehicle: (id: number) => void }> = ({
             type="button"
             disabled={vehicles.length === 0}
             onClick={() => setModalOpen(true)}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#4A5D36] hover:bg-[#576D40] disabled:opacity-40 text-xs font-medium text-white cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-sm bg-[#5B7042] hover:bg-[#6A824E] disabled:opacity-40 text-xs font-medium text-white cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Registrar abastecimento
@@ -165,7 +165,7 @@ export const FuelPage: React.FC<{ onOpenVehicle: (id: number) => void }> = ({
       {/* KPI Strip */}
       {fuelData && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="rounded-xl border border-white/[0.07] bg-[#14181D] p-4">
+          <div className="rounded-sm border border-white/[0.07] bg-[#0B0D10] p-4">
             <div className="text-xs text-[#8D96A0]">Consumo médio</div>
             <div className="font-mono-num text-2xl font-semibold text-[#F3F5F7] mt-1">
               {fuelData.summary.fleetAvgKmPerL
@@ -173,13 +173,13 @@ export const FuelPage: React.FC<{ onOpenVehicle: (id: number) => void }> = ({
                 : '—'}
             </div>
           </div>
-          <div className="rounded-xl border border-white/[0.07] bg-[#14181D] p-4">
+          <div className="rounded-sm border border-white/[0.07] bg-[#0B0D10] p-4">
             <div className="text-xs text-[#8D96A0]">Litros no período</div>
             <div className="font-mono-num text-2xl font-semibold text-[#F3F5F7] mt-1">
               {fuelData.summary.totalLiters.toLocaleString('pt-BR')} L
             </div>
           </div>
-          <div className="rounded-xl border border-white/[0.07] bg-[#14181D] p-4">
+          <div className="rounded-sm border border-white/[0.07] bg-[#0B0D10] p-4">
             <div className="text-xs text-[#8D96A0]">Despesa total</div>
             <div className="font-mono-num text-2xl font-semibold text-[#9BB67D] mt-1">
               R${' '}
@@ -188,7 +188,7 @@ export const FuelPage: React.FC<{ onOpenVehicle: (id: number) => void }> = ({
               })}
             </div>
           </div>
-          <div className="rounded-xl border border-white/[0.07] bg-[#14181D] p-4">
+          <div className="rounded-sm border border-white/[0.07] bg-[#0B0D10] p-4">
             <div className="text-xs text-[#8D96A0]">Possíveis inconsistências</div>
             <div className="font-mono-num text-2xl font-semibold text-amber-400 mt-1">
               {fuelData.summary.anomalyCount}
@@ -202,7 +202,7 @@ export const FuelPage: React.FC<{ onOpenVehicle: (id: number) => void }> = ({
         <select
           value={categoryId}
           onChange={(e) => setCategoryId(e.target.value)}
-          className="h-10 px-3 rounded-lg border border-white/[0.08] bg-[#14181D] text-xs text-[#ECEFF2]"
+          className="h-10 px-3 rounded-sm border border-white/[0.08] bg-[#0B0D10] text-xs text-[#ECEFF2]"
         >
           <option value="">Todas categorias</option>
           {categories.map((c) => (
@@ -214,7 +214,7 @@ export const FuelPage: React.FC<{ onOpenVehicle: (id: number) => void }> = ({
         <select
           value={vehicleId}
           onChange={(e) => setVehicleId(e.target.value)}
-          className="h-10 px-3 rounded-lg border border-white/[0.08] bg-[#14181D] text-xs text-[#ECEFF2]"
+          className="h-10 px-3 rounded-sm border border-white/[0.08] bg-[#0B0D10] text-xs text-[#ECEFF2]"
         >
           <option value="">Todas viaturas</option>
           {vehicles.map((v) => (
@@ -226,7 +226,7 @@ export const FuelPage: React.FC<{ onOpenVehicle: (id: number) => void }> = ({
         <select
           value={userId}
           onChange={(e) => setUserId(e.target.value)}
-          className="h-10 px-3 rounded-lg border border-white/[0.08] bg-[#14181D] text-xs text-[#ECEFF2]"
+          className="h-10 px-3 rounded-sm border border-white/[0.08] bg-[#0B0D10] text-xs text-[#ECEFF2]"
         >
           <option value="">Todos responsáveis</option>
           {usersList.map((u) => (
@@ -241,25 +241,25 @@ export const FuelPage: React.FC<{ onOpenVehicle: (id: number) => void }> = ({
           value={fromDate}
           onChange={(e) => setFromDate(e.target.value)}
           aria-label="Data inicial"
-          className="h-10 px-3 rounded-lg border border-white/[0.08] bg-[#14181D] text-xs font-mono-num text-[#ECEFF2]"
+          className="h-10 px-3 rounded-sm border border-white/[0.08] bg-[#0B0D10] text-xs font-mono-num text-[#ECEFF2]"
         />
         <input
           type="date"
           value={toDate}
           onChange={(e) => setToDate(e.target.value)}
           aria-label="Data final"
-          className="h-10 px-3 rounded-lg border border-white/[0.08] bg-[#14181D] text-xs font-mono-num text-[#ECEFF2]"
+          className="h-10 px-3 rounded-sm border border-white/[0.08] bg-[#0B0D10] text-xs font-mono-num text-[#ECEFF2]"
         />
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-500/25 bg-red-950/20 px-4 py-3 text-xs text-red-200">
+        <div className="rounded-sm border border-red-500/25 bg-red-950/20 px-4 py-3 text-xs text-red-200">
           {error}
         </div>
       )}
 
       {/* Records List */}
-      <div className="rounded-xl border border-white/[0.07] bg-[#14181D] overflow-hidden">
+      <div className="rounded-sm border border-white/[0.07] bg-[#0B0D10] overflow-hidden">
         {loading ? (
           <div className="p-6 text-xs text-[#8D96A0]">Carregando abastecimentos...</div>
         ) : !fuelData || fuelData.records.length === 0 ? (
@@ -275,7 +275,7 @@ export const FuelPage: React.FC<{ onOpenVehicle: (id: number) => void }> = ({
                     <button
                       type="button"
                       onClick={() => onOpenVehicle(r.vehicleId)}
-                      className="font-mono-num font-semibold text-sm text-[#F3F5F7] hover:text-[#A5C088] cursor-pointer"
+                      className="font-mono-num font-semibold text-sm text-[#F3F5F7] hover:text-[#A2BC7C] cursor-pointer"
                     >
                       {r.vehiclePrefix}
                     </button>
@@ -305,7 +305,7 @@ export const FuelPage: React.FC<{ onOpenVehicle: (id: number) => void }> = ({
                   {r.notes ? ` · ${r.notes}` : ''}
                 </div>
                 {r.anomalyNote && (
-                  <div className="rounded-lg border border-amber-500/25 bg-amber-950/20 px-3 py-2 text-xs text-amber-200 flex items-start gap-2">
+                  <div className="rounded-sm border border-amber-500/25 bg-amber-950/20 px-3 py-2 text-xs text-amber-200 flex items-start gap-2">
                     <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
                     <span>{r.anomalyNote}</span>
                   </div>
@@ -319,7 +319,7 @@ export const FuelPage: React.FC<{ onOpenVehicle: (id: number) => void }> = ({
       {/* Record Fuel Modal */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 overflow-y-auto">
-          <div className="w-full max-w-lg rounded-xl border border-white/10 bg-[#14181D] overflow-hidden">
+          <div className="w-full max-w-lg rounded-sm border border-white/10 bg-[#0B0D10] overflow-hidden">
             <div className="px-6 py-4 border-b border-white/[0.07] flex items-center justify-between">
               <h2 className="font-display text-base font-semibold text-[#F3F5F7]">
                 Registrar Abastecimento
@@ -340,7 +340,7 @@ export const FuelPage: React.FC<{ onOpenVehicle: (id: number) => void }> = ({
                       const v = vehicles.find((x) => x.id === Number(e.target.value));
                       if (v) setFKm(String(v.currentKm));
                     }}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                   >
                     {vehicles.map((v) => (
                       <option key={v.id} value={v.id}>
@@ -356,7 +356,7 @@ export const FuelPage: React.FC<{ onOpenVehicle: (id: number) => void }> = ({
                     required
                     value={fDate}
                     onChange={(e) => setFDate(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm font-mono-num text-white"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm font-mono-num text-white"
                   />
                 </div>
                 <div>
@@ -367,7 +367,7 @@ export const FuelPage: React.FC<{ onOpenVehicle: (id: number) => void }> = ({
                     min={0}
                     value={fKm}
                     onChange={(e) => setFKm(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm font-mono-num text-white"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm font-mono-num text-white"
                   />
                 </div>
                 <div>
@@ -379,7 +379,7 @@ export const FuelPage: React.FC<{ onOpenVehicle: (id: number) => void }> = ({
                     min={0.1}
                     value={fLiters}
                     onChange={(e) => setFLiters(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm font-mono-num text-white"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm font-mono-num text-white"
                   />
                 </div>
                 <div>
@@ -391,7 +391,7 @@ export const FuelPage: React.FC<{ onOpenVehicle: (id: number) => void }> = ({
                     min={0}
                     value={fValue}
                     onChange={(e) => setFValue(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm font-mono-num text-white"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm font-mono-num text-white"
                   />
                 </div>
                 <div className="sm:col-span-2">
@@ -401,7 +401,7 @@ export const FuelPage: React.FC<{ onOpenVehicle: (id: number) => void }> = ({
                     value={fStation}
                     onChange={(e) => setFStation(e.target.value)}
                     placeholder="Ex.: Posto interno da garagem ou posto credenciado"
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                   />
                 </div>
               </div>
@@ -410,12 +410,12 @@ export const FuelPage: React.FC<{ onOpenVehicle: (id: number) => void }> = ({
                 <input
                   value={fNotes}
                   onChange={(e) => setFNotes(e.target.value)}
-                  className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                  className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                 />
               </div>
               <div>
-                <label className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-white/10 bg-[#0F1317] text-xs text-[#C8D0D8] cursor-pointer">
-                  <Upload className="w-3.5 h-3.5 text-[#8EA872]" />
+                <label className="inline-flex items-center gap-2 px-3 py-2 rounded-sm border border-white/10 bg-[#070809] text-xs text-[#C8D0D8] cursor-pointer">
+                  <Upload className="w-3.5 h-3.5 text-[#95AF70]" />
                   {fAttachment ? 'Comprovante anexado' : 'Anexar comprovante (opcional)'}
                   <input
                     type="file"
@@ -434,14 +434,14 @@ export const FuelPage: React.FC<{ onOpenVehicle: (id: number) => void }> = ({
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 rounded-lg border border-white/10 text-xs text-[#B6BEC7]"
+                  className="px-4 py-2 rounded-sm border border-white/10 text-xs text-[#B6BEC7]"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2 rounded-lg bg-[#4A5D36] hover:bg-[#576D40] text-xs font-medium text-white cursor-pointer"
+                  className="px-5 py-2 rounded-sm bg-[#5B7042] hover:bg-[#6A824E] text-xs font-medium text-white cursor-pointer"
                 >
                   {saving ? 'Salvando...' : 'Salvar abastecimento'}
                 </button>

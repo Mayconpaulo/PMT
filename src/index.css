@@ -2,17 +2,17 @@
 
 @layer base {
   :root {
-    --font-display: 'Manrope', system-ui, -apple-system, sans-serif;
-    --font-sans: 'Public Sans', system-ui, -apple-system, sans-serif;
+    --font-display: 'Barlow Condensed', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   }
 
   html,
   body {
     font-family: var(--font-sans);
-    background-color: #0e1114;
-    color: #eceff2;
-    letter-spacing: 0.005em;
+    background-color: #070809;
+    color: #f2f4f6;
+    letter-spacing: 0.006em;
   }
 
   h1,
@@ -21,6 +21,7 @@
   h4 {
     font-family: var(--font-display);
     text-wrap: balance;
+    letter-spacing: 0.015em;
   }
 }
 
@@ -37,23 +38,23 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle architectural scrollbar */
+/* Minimalist machined scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0e1114;
+  background: #070809;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #283038;
-  border-radius: 3px;
+  background: #23282e;
+  border-radius: 2px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #4d5d3b;
+  background: #6b804e;
 }
 
 @media (prefers-reduced-motion: reduce) {

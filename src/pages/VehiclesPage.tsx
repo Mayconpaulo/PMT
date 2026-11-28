@@ -197,7 +197,7 @@ export const VehiclesPage: React.FC<VehiclesPageProps> = ({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="font-display text-2xl font-semibold text-[#F3F5F7]">
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
             Viaturas da Garagem
           </h1>
           <p className="text-xs text-[#8D96A0]">
@@ -208,7 +208,7 @@ export const VehiclesPage: React.FC<VehiclesPageProps> = ({
           <button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#4A5D36] hover:bg-[#576D40] text-white text-xs font-medium transition-colors whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-sm bg-[#5B7042] hover:bg-[#6A824E] text-white text-xs font-medium transition-colors whitespace-nowrap cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Nova viatura
@@ -221,10 +221,10 @@ export const VehiclesPage: React.FC<VehiclesPageProps> = ({
         <button
           type="button"
           onClick={() => setCategoryId('')}
-          className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+          className={`px-3.5 py-2 rounded-sm text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
             categoryId === ''
-              ? 'bg-[#4A5D36] text-white'
-              : 'bg-[#14181D] border border-white/[0.07] text-[#9BA3AC] hover:text-white'
+              ? 'bg-[#5B7042] text-white'
+              : 'bg-[#0B0D10] border border-white/[0.07] text-[#9BA3AC] hover:text-white'
           }`}
         >
           Todas categorias
@@ -234,10 +234,10 @@ export const VehiclesPage: React.FC<VehiclesPageProps> = ({
             key={c.id}
             type="button"
             onClick={() => setCategoryId(c.id)}
-            className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-3.5 py-2 rounded-sm text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               categoryId === c.id
-                ? 'bg-[#4A5D36] text-white'
-                : 'bg-[#14181D] border border-white/[0.07] text-[#9BA3AC] hover:text-white'
+                ? 'bg-[#5B7042] text-white'
+                : 'bg-[#0B0D10] border border-white/[0.07] text-[#9BA3AC] hover:text-white'
             }`}
           >
             {c.name}
@@ -254,7 +254,7 @@ export const VehiclesPage: React.FC<VehiclesPageProps> = ({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar por prefixo, marca, modelo, placa ou patrimônio..."
-            className="w-full h-11 pl-10 pr-4 rounded-lg border border-white/[0.08] bg-[#14181D] text-sm text-[#ECEFF2] placeholder-[#6F7882] focus:outline-none focus:border-[#5D7445]"
+            className="w-full h-11 pl-10 pr-4 rounded-sm border border-white/[0.08] bg-[#0B0D10] text-sm text-[#ECEFF2] placeholder-[#6F7882] focus:outline-none focus:border-[#7E965C]"
           />
         </div>
         <div className="sm:col-span-4">
@@ -262,7 +262,7 @@ export const VehiclesPage: React.FC<VehiclesPageProps> = ({
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             aria-label="Filtrar por situação"
-            className="w-full h-11 px-3.5 rounded-lg border border-white/[0.08] bg-[#14181D] text-sm text-[#ECEFF2] focus:outline-none focus:border-[#5D7445]"
+            className="w-full h-11 px-3.5 rounded-sm border border-white/[0.08] bg-[#0B0D10] text-sm text-[#ECEFF2] focus:outline-none focus:border-[#7E965C]"
           >
             <option value="">Todas as situações</option>
             {statuses.map((s) => (
@@ -275,7 +275,7 @@ export const VehiclesPage: React.FC<VehiclesPageProps> = ({
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-500/25 bg-red-950/20 px-4 py-3 text-xs text-red-200">
+        <div className="rounded-sm border border-red-500/25 bg-red-950/20 px-4 py-3 text-xs text-red-200">
           {error}
         </div>
       )}
@@ -283,17 +283,17 @@ export const VehiclesPage: React.FC<VehiclesPageProps> = ({
       {loading ? (
         <div className="space-y-3">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-16 rounded-xl bg-[#14181D] border border-white/[0.06] animate-pulse" />
+            <div key={i} className="h-16 rounded-sm bg-[#0B0D10] border border-white/[0.06] animate-pulse" />
           ))}
         </div>
       ) : vehicles.length === 0 ? (
-        <div className="rounded-xl border border-white/[0.07] bg-[#14181D] p-10 text-center space-y-3">
+        <div className="rounded-sm border border-white/[0.07] bg-[#0B0D10] p-10 text-center space-y-3">
           <p className="text-sm text-[#C8D0D8]">Nenhuma viatura encontrada para os filtros selecionados.</p>
           {can('manageVehicles') && (
             <button
               type="button"
               onClick={() => setCreateOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#4A5D36] text-xs font-medium text-white"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-sm bg-[#5B7042] text-xs font-medium text-white"
             >
               <Plus className="w-3.5 h-3.5" />
               Cadastrar viatura
@@ -309,7 +309,7 @@ export const VehiclesPage: React.FC<VehiclesPageProps> = ({
                 key={v.id}
                 type="button"
                 onClick={() => onSelectVehicle(v.id)}
-                className="text-left rounded-xl border border-white/[0.07] bg-[#14181D] hover:bg-[#191E24] p-4 flex items-center gap-4 transition-colors cursor-pointer"
+                className="text-left rounded-sm border border-white/[0.07] bg-[#0B0D10] hover:bg-[#111418] p-4 flex items-center gap-4 transition-colors cursor-pointer"
               >
                 <div className="w-32 h-[88px] sm:w-36 sm:h-24 shrink-0">
                   {v.categoryImageUrl && (
@@ -350,10 +350,10 @@ export const VehiclesPage: React.FC<VehiclesPageProps> = ({
           </div>
 
           {/* Desktop High-Density Table */}
-          <div className="hidden lg:block rounded-xl border border-white/[0.07] bg-[#14181D] overflow-hidden">
+          <div className="hidden lg:block rounded-sm border border-white/[0.07] bg-[#0B0D10] overflow-hidden">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-white/[0.07] bg-[#101418] text-[11px] font-medium text-[#8D96A0]">
+                <tr className="border-b border-white/[0.07] bg-[#090B0D] text-[11px] font-medium text-[#8D96A0]">
                   <th className="py-3 px-4">Prefixo</th>
                   <th className="py-3 px-4">Categoria</th>
                   <th className="py-3 px-4">Marca / Modelo</th>
@@ -412,7 +412,7 @@ export const VehiclesPage: React.FC<VehiclesPageProps> = ({
                       <span className={statusTone(v.statusGroup)}>{v.statusLabel}</span>
                     </td>
                     <td className="py-3 px-4 text-right whitespace-nowrap">
-                      <span className="inline-flex items-center gap-1 text-xs font-medium text-[#A5C088]">
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-[#A2BC7C]">
                         Abrir
                         <ChevronRight className="w-3.5 h-3.5" />
                       </span>
@@ -428,7 +428,7 @@ export const VehiclesPage: React.FC<VehiclesPageProps> = ({
       {/* Register Vehicle Modal */}
       {createOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 overflow-y-auto">
-          <div className="w-full max-w-2xl rounded-xl border border-white/10 bg-[#14181D] my-8 overflow-hidden">
+          <div className="w-full max-w-2xl rounded-sm border border-white/10 bg-[#0B0D10] my-8 overflow-hidden">
             <div className="px-6 py-4 border-b border-white/[0.07] flex items-center justify-between">
               <div>
                 <h2 className="font-display text-lg font-semibold text-[#F3F5F7]">
@@ -441,7 +441,7 @@ export const VehiclesPage: React.FC<VehiclesPageProps> = ({
               <button
                 type="button"
                 onClick={() => setCreateOpen(false)}
-                className="p-2 rounded-lg text-[#8D96A0] hover:text-white"
+                className="p-2 rounded-sm text-[#8D96A0] hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -449,7 +449,7 @@ export const VehiclesPage: React.FC<VehiclesPageProps> = ({
 
             <form onSubmit={handleCreateSubmit} className="p-6 space-y-5">
               {formError && (
-                <div className="rounded-lg border border-red-500/30 bg-red-950/30 px-3.5 py-2.5 text-xs text-red-200">
+                <div className="rounded-sm border border-red-500/30 bg-red-950/30 px-3.5 py-2.5 text-xs text-red-200">
                   {formError}
                 </div>
               )}
@@ -464,7 +464,7 @@ export const VehiclesPage: React.FC<VehiclesPageProps> = ({
                     value={prefix}
                     onChange={(e) => setPrefix(e.target.value)}
                     placeholder="Ex.: VTR-5T-04 ou EB-2104"
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white focus:outline-none focus:border-[#5D7445]"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white focus:outline-none focus:border-[#7E965C]"
                   />
                 </div>
 
@@ -483,7 +483,7 @@ export const VehiclesPage: React.FC<VehiclesPageProps> = ({
                         setFuelType(cat.fieldConfig.defaultFuelType);
                       }
                     }}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white focus:outline-none focus:border-[#5D7445]"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white focus:outline-none focus:border-[#7E965C]"
                   >
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -502,7 +502,7 @@ export const VehiclesPage: React.FC<VehiclesPageProps> = ({
                     value={brand}
                     onChange={(e) => setBrand(e.target.value)}
                     placeholder="Ex.: Agrale, Volkswagen, Toyota"
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white focus:outline-none focus:border-[#5D7445]"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white focus:outline-none focus:border-[#7E965C]"
                   />
                 </div>
 
@@ -515,7 +515,7 @@ export const VehiclesPage: React.FC<VehiclesPageProps> = ({
                     value={model}
                     onChange={(e) => setModel(e.target.value)}
                     placeholder="Ex.: Marruá AM21, Worker 15.210"
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white focus:outline-none focus:border-[#5D7445]"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white focus:outline-none focus:border-[#7E965C]"
                   />
                 </div>
 
@@ -530,7 +530,7 @@ export const VehiclesPage: React.FC<VehiclesPageProps> = ({
                     value={year}
                     onChange={(e) => setYear(e.target.value)}
                     placeholder="Ex.: 2022"
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm font-mono-num text-white focus:outline-none focus:border-[#5D7445]"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm font-mono-num text-white focus:outline-none focus:border-[#7E965C]"
                   />
                 </div>
 
@@ -544,7 +544,7 @@ export const VehiclesPage: React.FC<VehiclesPageProps> = ({
                     min={0}
                     value={currentKm}
                     onChange={(e) => setCurrentKm(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm font-mono-num text-white focus:outline-none focus:border-[#5D7445]"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm font-mono-num text-white focus:outline-none focus:border-[#7E965C]"
                   />
                 </div>
 
@@ -558,7 +558,7 @@ export const VehiclesPage: React.FC<VehiclesPageProps> = ({
                       value={plate}
                       onChange={(e) => setPlate(e.target.value)}
                       placeholder="Ex.: ABC-1D23"
-                      className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm font-mono-num text-white focus:outline-none focus:border-[#5D7445]"
+                      className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm font-mono-num text-white focus:outline-none focus:border-[#7E965C]"
                     />
                   </div>
                 )}
@@ -572,7 +572,7 @@ export const VehiclesPage: React.FC<VehiclesPageProps> = ({
                       value={assetNumber}
                       onChange={(e) => setAssetNumber(e.target.value)}
                       placeholder="Ex.: EB-00142"
-                      className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm font-mono-num text-white focus:outline-none focus:border-[#5D7445]"
+                      className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm font-mono-num text-white focus:outline-none focus:border-[#7E965C]"
                     />
                   </div>
                 )}
@@ -584,7 +584,7 @@ export const VehiclesPage: React.FC<VehiclesPageProps> = ({
                   <select
                     value={statusSlug}
                     onChange={(e) => setStatusSlug(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white focus:outline-none focus:border-[#5D7445]"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white focus:outline-none focus:border-[#7E965C]"
                   >
                     {statuses.map((s) => (
                       <option key={s.slug} value={s.slug}>
@@ -601,7 +601,7 @@ export const VehiclesPage: React.FC<VehiclesPageProps> = ({
                   <select
                     value={sponsorUserId}
                     onChange={(e) => setSponsorUserId(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white focus:outline-none focus:border-[#5D7445]"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white focus:outline-none focus:border-[#7E965C]"
                   >
                     <option value="">Definir posteriormente</option>
                     {usersList.map((u) => (
@@ -619,8 +619,8 @@ export const VehiclesPage: React.FC<VehiclesPageProps> = ({
                   Fotografia inicial (opcional)
                 </label>
                 <div className="flex items-center gap-3">
-                  <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-white/10 bg-[#0F1317] text-xs text-[#C8D0D8] hover:bg-[#192027] cursor-pointer">
-                    <Upload className="w-3.5 h-3.5 text-[#8EA872]" />
+                  <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-sm border border-white/10 bg-[#070809] text-xs text-[#C8D0D8] hover:bg-[#192027] cursor-pointer">
+                    <Upload className="w-3.5 h-3.5 text-[#95AF70]" />
                     {uploadingPhoto ? 'Enviando...' : 'Anexar foto'}
                     <input
                       type="file"
@@ -646,7 +646,7 @@ export const VehiclesPage: React.FC<VehiclesPageProps> = ({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Anotações técnicas ou observações de recebimento..."
-                  className="w-full p-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white focus:outline-none focus:border-[#5D7445]"
+                  className="w-full p-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white focus:outline-none focus:border-[#7E965C]"
                 />
               </div>
 
@@ -654,14 +654,14 @@ export const VehiclesPage: React.FC<VehiclesPageProps> = ({
                 <button
                   type="button"
                   onClick={() => setCreateOpen(false)}
-                  className="px-4 py-2 rounded-lg border border-white/10 text-xs font-medium text-[#B6BEC7] hover:text-white"
+                  className="px-4 py-2 rounded-sm border border-white/10 text-xs font-medium text-[#B6BEC7] hover:text-white"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2.5 rounded-lg bg-[#4A5D36] hover:bg-[#576D40] text-xs font-medium text-white cursor-pointer"
+                  className="px-5 py-2.5 rounded-sm bg-[#5B7042] hover:bg-[#6A824E] text-xs font-medium text-white cursor-pointer"
                 >
                   {saving ? 'Salvando...' : 'Confirmar cadastro'}
                 </button>

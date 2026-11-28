@@ -2439,7 +2439,7 @@ export async function dispatchFirestoreApi<T>(
 
     return {
       exportedAt: nowIso(),
-      system: 'SIGA-PMT',
+      system: 'PMT',
       storage: 'Firebase Firestore',
       tables: {
         vehicleCategories,

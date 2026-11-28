@@ -31,25 +31,27 @@ export class ErrorBoundary extends React.Component<
   }
 
   componentDidCatch(error: Error) {
-    console.error('SIGA-PMT ErrorBoundary caught:', error);
+    console.error('PMT ErrorBoundary caught:', error);
   }
 
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#0E1114] text-[#ECEFF2] flex items-center justify-center p-6">
-          <div className="w-full max-w-md rounded-xl border border-red-500/25 bg-[#14181D] p-6 space-y-4">
+        <div className="min-h-screen bg-[#070809] text-[#F2F4F6] flex items-center justify-center p-6">
+          <div className="w-full max-w-md rounded-sm border border-red-500/25 bg-[#0C0E11] p-6 space-y-4">
             <div className="flex items-center gap-2.5 text-red-300">
               <AlertTriangle className="w-5 h-5 shrink-0" />
-              <h2 className="font-display text-base font-semibold">Falha operacional detectada</h2>
+              <h2 className="font-display text-xl font-bold tracking-wide">
+                Falha operacional detectada
+              </h2>
             </div>
-            <p className="text-xs text-[#A9B2BC] leading-relaxed break-words">
+            <p className="text-xs text-[#9BA3AC] leading-relaxed break-words">
               {this.state.message}
             </p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#4A5D36] hover:bg-[#576D40] text-xs font-medium text-white cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-[#5B7042] hover:bg-[#6A824E] text-xs font-semibold text-white cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Recarregar aplicativo

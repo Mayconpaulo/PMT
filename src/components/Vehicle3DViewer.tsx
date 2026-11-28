@@ -563,7 +563,7 @@ export const Vehicle3DViewer: React.FC<Vehicle3DViewerProps> = ({
   }, [viewMode, model3dUrl, model3dPreset]);
 
   return (
-    <div className="relative rounded-xl border border-white/[0.07] bg-[#13171B] overflow-hidden">
+    <div className="relative rounded-sm border border-white/[0.07] bg-[#0B0D10] overflow-hidden">
       {/* Main transparent stage */}
       <div className="relative h-[310px] sm:h-[380px] lg:h-[430px] w-full flex items-center justify-center">
         {viewMode === 'static' ? (
@@ -590,14 +590,14 @@ export const Vehicle3DViewer: React.FC<Vehicle3DViewerProps> = ({
         )}
 
         {loadingGlb && (
-          <div className="absolute inset-0 flex items-center justify-center bg-[#13171B]/80">
+          <div className="absolute inset-0 flex items-center justify-center bg-[#0B0D10]/80">
             <span className="text-sm text-[#C8D0D8]">Carregando modelo 3D (.glb)...</span>
           </div>
         )}
       </div>
 
       {/* Honest technical bar + interactive controls (no backdrop-blur over WebGL) */}
-      <div className="border-t border-white/[0.07] bg-[#101418] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="border-t border-white/[0.07] bg-[#090B0D] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="text-xs text-[#9BA3AC] flex items-center gap-2 flex-wrap">
           {viewMode === 'glb' && (
             <>
@@ -631,7 +631,7 @@ export const Vehicle3DViewer: React.FC<Vehicle3DViewerProps> = ({
             <button
               type="button"
               onClick={() => resetCameraRef.current?.()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-white/10 bg-[#181D22] text-[#E4E8EC] hover:bg-[#21272E] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-sm border border-white/10 bg-[#101317] text-[#E4E8EC] hover:bg-[#181C22] transition-colors whitespace-nowrap shrink-0"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Posição inicial
@@ -644,7 +644,7 @@ export const Vehicle3DViewer: React.FC<Vehicle3DViewerProps> = ({
               onClick={() =>
                 setViewMode((prev) => (prev === 'static' ? 'engine_preview' : 'static'))
               }
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-[#5D7445]/50 bg-[#4A5D36]/20 text-[#CBD9BC] hover:bg-[#4A5D36]/35 transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-sm border border-[#7E965C]/50 bg-[#5B7042]/20 text-[#CBD9BC] hover:bg-[#5B7042]/35 transition-colors whitespace-nowrap shrink-0"
             >
               <Box className="w-3.5 h-3.5" />
               {viewMode === 'static' ? 'Testar motor 3D' : 'Voltar à imagem PNG'}
@@ -654,7 +654,7 @@ export const Vehicle3DViewer: React.FC<Vehicle3DViewerProps> = ({
           <button
             type="button"
             onClick={() => setShowSpecs((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-white/10 text-[#9BA3AC] hover:text-[#ECEFF2] hover:bg-white/[0.04] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-sm border border-white/10 text-[#9BA3AC] hover:text-[#ECEFF2] hover:bg-white/[0.04] transition-colors whitespace-nowrap shrink-0"
           >
             <Info className="w-3.5 h-3.5" />
             Integração GLB
@@ -669,7 +669,7 @@ export const Vehicle3DViewer: React.FC<Vehicle3DViewerProps> = ({
       )}
 
       {showSpecs && (
-        <div className="px-4 py-3 text-xs text-[#A9B2BC] bg-[#0D1013] border-t border-white/[0.07] space-y-1.5">
+        <div className="px-4 py-3 text-xs text-[#A9B2BC] bg-[#070809] border-t border-white/[0.07] space-y-1.5">
           <p className="text-[#E4E8EC] font-medium">
             Como inserir o modelo 3D real da categoria {categoryName}:
           </p>

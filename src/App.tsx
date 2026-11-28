@@ -21,8 +21,9 @@ const AppShell: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0E1114] text-[#9BA3AC] flex items-center justify-center text-sm">
-        Inicializando SIGA-PMT...
+      <div className="min-h-screen bg-[#070809] text-[#8A929A] flex flex-col items-center justify-center gap-2">
+        <span className="font-display text-3xl font-bold tracking-[0.12em] text-white">PMT</span>
+        <span className="text-xs text-[#6F7780]">Pelotão de Manutenção e Transporte</span>
       </div>
     );
   }

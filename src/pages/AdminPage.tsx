@@ -438,7 +438,7 @@ export const AdminPage: React.FC = () => {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `SIGA-PMT-Backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `PMT-Backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
     } catch (err: unknown) {
@@ -449,7 +449,7 @@ export const AdminPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <h1 className="font-display text-2xl font-semibold text-[#F3F5F7]">
+        <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
           Administração e Configurações
         </h1>
         <p className="text-xs text-[#8D96A0]">
@@ -458,12 +458,12 @@ export const AdminPage: React.FC = () => {
       </div>
 
       {banner && (
-        <div className="rounded-xl border border-[#5D7445]/40 bg-[#4A5D36]/15 px-4 py-3 text-xs text-[#D6E5C5]">
+        <div className="rounded-sm border border-[#7E965C]/40 bg-[#5B7042]/15 px-4 py-3 text-xs text-[#D6E5C5]">
           {banner}
         </div>
       )}
       {error && (
-        <div className="rounded-xl border border-red-500/25 bg-red-950/20 px-4 py-3 text-xs text-red-200">
+        <div className="rounded-sm border border-red-500/25 bg-red-950/20 px-4 py-3 text-xs text-red-200">
           {error}
         </div>
       )}
@@ -483,8 +483,8 @@ export const AdminPage: React.FC = () => {
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
-                tab === t.id ? 'bg-[#4A5D36] text-white' : 'text-[#9BA3AC] hover:text-white'
+              className={`px-3.5 py-2 rounded-sm text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
+                tab === t.id ? 'bg-[#5B7042] text-white' : 'text-[#9BA3AC] hover:text-white'
               }`}
             >
               {t.label}
@@ -503,14 +503,14 @@ export const AdminPage: React.FC = () => {
             <button
               type="button"
               onClick={openNewUser}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#4A5D36] hover:bg-[#576D40] text-xs font-medium text-white shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-sm bg-[#5B7042] hover:bg-[#6A824E] text-xs font-medium text-white shrink-0 cursor-pointer"
             >
               <UserPlus className="w-3.5 h-3.5" />
               Novo usuário
             </button>
           </div>
 
-          <div className="rounded-xl border border-white/[0.07] bg-[#14181D] divide-y divide-white/[0.06]">
+          <div className="rounded-sm border border-white/[0.07] bg-[#0B0D10] divide-y divide-white/[0.06]">
             {usersList.map((u) => (
               <div
                 key={u.id}
@@ -523,7 +523,7 @@ export const AdminPage: React.FC = () => {
                       {u.fullName}
                     </span>
                     <span aria-hidden="true" className="text-[#4F5760]">·</span>
-                    <span className="text-xs text-[#A5C088] capitalize">{u.role}</span>
+                    <span className="text-xs text-[#A2BC7C] capitalize">{u.role}</span>
                     <span aria-hidden="true" className="text-[#4F5760]">·</span>
                     <span className={`text-xs ${u.isActive ? 'text-[#9BB67D]' : 'text-red-400'}`}>
                       {u.isActive ? 'Ativo' : 'Desativado'}
@@ -539,14 +539,14 @@ export const AdminPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => openEditUser(u)}
-                    className="px-3 py-1.5 rounded-lg border border-white/10 bg-[#1B2027] hover:bg-[#242B34] text-xs text-[#ECEFF2] cursor-pointer"
+                    className="px-3 py-1.5 rounded-sm border border-white/10 bg-[#121519] hover:bg-[#242B34] text-xs text-[#ECEFF2] cursor-pointer"
                   >
                     Editar permissões
                   </button>
                   <button
                     type="button"
                     onClick={() => toggleUserActive(u)}
-                    className="px-3 py-1.5 rounded-lg border border-white/10 text-xs text-[#9BA3AC] hover:text-white cursor-pointer"
+                    className="px-3 py-1.5 rounded-sm border border-white/10 text-xs text-[#9BA3AC] hover:text-white cursor-pointer"
                   >
                     {u.isActive ? 'Desativar' : 'Reativar'}
                   </button>
@@ -568,7 +568,7 @@ export const AdminPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setCatOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#4A5D36] hover:bg-[#576D40] text-xs font-medium text-white shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-sm bg-[#5B7042] hover:bg-[#6A824E] text-xs font-medium text-white shrink-0 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               Nova categoria
@@ -579,7 +579,7 @@ export const AdminPage: React.FC = () => {
             {categories.map((c) => (
               <div
                 key={c.id}
-                className="rounded-xl border border-white/[0.07] bg-[#14181D] p-5 flex items-center justify-between gap-4"
+                className="rounded-sm border border-white/[0.07] bg-[#0B0D10] p-5 flex items-center justify-between gap-4"
               >
                 <div className="flex items-center gap-4 min-w-0">
                   <div className="w-32 h-20 shrink-0">
@@ -594,7 +594,7 @@ export const AdminPage: React.FC = () => {
                   <div className="min-w-0 space-y-1">
                     <div className="text-sm font-semibold text-[#F3F5F7] truncate">{c.name}</div>
                     <div className="text-xs text-[#8D96A0] flex items-center gap-1.5">
-                      <Box className="w-3.5 h-3.5 text-[#8EA872] shrink-0" />
+                      <Box className="w-3.5 h-3.5 text-[#95AF70] shrink-0" />
                       <span className="truncate">
                         {c.model3dUrl
                           ? 'Modelo 3D (.glb) vinculado'
@@ -604,8 +604,8 @@ export const AdminPage: React.FC = () => {
                   </div>
                 </div>
 
-                <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/10 bg-[#1B2027] hover:bg-[#232A33] text-xs font-medium text-[#ECEFF2] whitespace-nowrap shrink-0 cursor-pointer">
-                  <Upload className="w-3.5 h-3.5 text-[#8EA872]" />
+                <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-sm border border-white/10 bg-[#121519] hover:bg-[#191D23] text-xs font-medium text-[#ECEFF2] whitespace-nowrap shrink-0 cursor-pointer">
+                  <Upload className="w-3.5 h-3.5 text-[#95AF70]" />
                   Enviar .GLB
                   <input
                     type="file"
@@ -627,7 +627,7 @@ export const AdminPage: React.FC = () => {
       {/* TAB: STATUSES */}
       {tab === 'statuses' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-7 rounded-xl border border-white/[0.07] bg-[#14181D] divide-y divide-white/[0.06]">
+          <div className="lg:col-span-7 rounded-sm border border-white/[0.07] bg-[#0B0D10] divide-y divide-white/[0.06]">
             {statuses.map((s) => (
               <div key={s.id} className="px-5 py-3.5 flex items-center justify-between text-xs">
                 <span className="font-medium text-[#F3F5F7]">{s.label}</span>
@@ -639,7 +639,7 @@ export const AdminPage: React.FC = () => {
           </div>
           <form
             onSubmit={handleCreateStatus}
-            className="lg:col-span-5 rounded-xl border border-white/[0.07] bg-[#14181D] p-5 space-y-4 h-fit"
+            className="lg:col-span-5 rounded-sm border border-white/[0.07] bg-[#0B0D10] p-5 space-y-4 h-fit"
           >
             <h3 className="font-display text-sm font-semibold text-[#F3F5F7]">
               Adicionar Situação Personalizada
@@ -651,7 +651,7 @@ export const AdminPage: React.FC = () => {
                 value={stLabel}
                 onChange={(e) => setStLabel(e.target.value)}
                 placeholder="Ex.: Em missão externa, Aguardando vistoria"
-                className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
               />
             </div>
             <div>
@@ -663,7 +663,7 @@ export const AdminPage: React.FC = () => {
                 onChange={(e) =>
                   setStGroup(e.target.value as 'available' | 'maintenance' | 'unavailable')
                 }
-                className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
               >
                 <option value="available">Conta como Disponível</option>
                 <option value="maintenance">Conta como Em manutenção</option>
@@ -672,7 +672,7 @@ export const AdminPage: React.FC = () => {
             </div>
             <button
               type="submit"
-              className="w-full py-2.5 rounded-lg bg-[#4A5D36] hover:bg-[#576D40] text-xs font-medium text-white cursor-pointer"
+              className="w-full py-2.5 rounded-sm bg-[#5B7042] hover:bg-[#6A824E] text-xs font-medium text-white cursor-pointer"
             >
               Cadastrar situação
             </button>
@@ -683,7 +683,7 @@ export const AdminPage: React.FC = () => {
       {/* TAB: SPREADSHEET IMPORT (XLSX / CSV) */}
       {tab === 'import' && (
         <div className="space-y-5">
-          <div className="rounded-xl border border-white/[0.07] bg-[#14181D] p-6 space-y-4">
+          <div className="rounded-sm border border-white/[0.07] bg-[#0B0D10] p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
                 <h2 className="font-display text-base font-semibold text-[#F3F5F7]">
@@ -694,7 +694,7 @@ export const AdminPage: React.FC = () => {
                   campos ausentes antes de gravar — nunca inventa valores.
                 </p>
               </div>
-              <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#4A5D36] hover:bg-[#576D40] text-xs font-medium text-white shrink-0 cursor-pointer">
+              <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-[#5B7042] hover:bg-[#6A824E] text-xs font-medium text-white shrink-0 cursor-pointer">
                 <FileSpreadsheet className="w-4 h-4" />
                 Selecionar XLSX / CSV
                 <input
@@ -732,7 +732,7 @@ export const AdminPage: React.FC = () => {
                           setColMap(nextMap);
                           rebuildPreview(rawRows, nextMap);
                         }}
-                        className="w-full h-9 px-2.5 rounded-lg border border-white/10 bg-[#0F1317] text-xs text-white"
+                        className="w-full h-9 px-2.5 rounded-sm border border-white/10 bg-[#070809] text-xs text-white"
                       >
                         <option value="">Não mapear</option>
                         {rawHeaders.map((h) => (
@@ -749,8 +749,8 @@ export const AdminPage: React.FC = () => {
           </div>
 
           {previewRows.length > 0 && (
-            <div className="rounded-xl border border-white/[0.07] bg-[#14181D] overflow-hidden space-y-0">
-              <div className="px-5 py-3.5 border-b border-white/[0.07] bg-[#101418] flex flex-wrap items-center justify-between gap-3">
+            <div className="rounded-sm border border-white/[0.07] bg-[#0B0D10] overflow-hidden space-y-0">
+              <div className="px-5 py-3.5 border-b border-white/[0.07] bg-[#090B0D] flex flex-wrap items-center justify-between gap-3">
                 <div className="text-xs text-[#C4CCD4]">
                   Prévia validada:{' '}
                   <strong className="text-[#9BB67D]">
@@ -765,7 +765,7 @@ export const AdminPage: React.FC = () => {
                   type="button"
                   disabled={importing || previewRows.filter((r) => r.issues.length === 0).length === 0}
                   onClick={handleConfirmImport}
-                  className="px-4 py-2 rounded-lg bg-[#4A5D36] hover:bg-[#576D40] disabled:opacity-40 text-xs font-medium text-white cursor-pointer"
+                  className="px-4 py-2 rounded-sm bg-[#5B7042] hover:bg-[#6A824E] disabled:opacity-40 text-xs font-medium text-white cursor-pointer"
                 >
                   {importing
                     ? 'Importando...'
@@ -794,7 +794,7 @@ export const AdminPage: React.FC = () => {
                           <input
                             value={row.prefix}
                             onChange={(e) => updatePreviewCell(idx, 'prefix', e.target.value)}
-                            className="w-28 h-8 px-2 rounded border border-white/10 bg-[#0F1317] font-mono-num text-white"
+                            className="w-28 h-8 px-2 rounded border border-white/10 bg-[#070809] font-mono-num text-white"
                           />
                         </td>
                         <td className="py-2 px-3">
@@ -807,7 +807,7 @@ export const AdminPage: React.FC = () => {
                                 e.target.value ? Number(e.target.value) : ''
                               )
                             }
-                            className="h-8 px-2 rounded border border-white/10 bg-[#0F1317] text-white"
+                            className="h-8 px-2 rounded border border-white/10 bg-[#070809] text-white"
                           >
                             <option value="">Selecionar</option>
                             {categories.map((c) => (
@@ -821,21 +821,21 @@ export const AdminPage: React.FC = () => {
                           <input
                             value={row.brand}
                             onChange={(e) => updatePreviewCell(idx, 'brand', e.target.value)}
-                            className="w-28 h-8 px-2 rounded border border-white/10 bg-[#0F1317] text-white"
+                            className="w-28 h-8 px-2 rounded border border-white/10 bg-[#070809] text-white"
                           />
                         </td>
                         <td className="py-2 px-3">
                           <input
                             value={row.model}
                             onChange={(e) => updatePreviewCell(idx, 'model', e.target.value)}
-                            className="w-36 h-8 px-2 rounded border border-white/10 bg-[#0F1317] text-white"
+                            className="w-36 h-8 px-2 rounded border border-white/10 bg-[#070809] text-white"
                           />
                         </td>
                         <td className="py-2 px-3">
                           <input
                             value={row.currentKm}
                             onChange={(e) => updatePreviewCell(idx, 'currentKm', e.target.value)}
-                            className="w-20 h-8 px-2 rounded border border-white/10 bg-[#0F1317] font-mono-num text-white"
+                            className="w-20 h-8 px-2 rounded border border-white/10 bg-[#070809] font-mono-num text-white"
                           />
                         </td>
                         <td className="py-2 px-3">
@@ -861,7 +861,7 @@ export const AdminPage: React.FC = () => {
       {/* TAB: BACKUP & DEMO CONTROLS */}
       {tab === 'system' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="rounded-xl border border-white/[0.07] bg-[#14181D] p-6 space-y-4">
+          <div className="rounded-sm border border-white/[0.07] bg-[#0B0D10] p-6 space-y-4">
             <h2 className="font-display text-base font-semibold text-[#F3F5F7]">
               Backup e Recuperação
             </h2>
@@ -873,14 +873,14 @@ export const AdminPage: React.FC = () => {
             <button
               type="button"
               onClick={handleDownloadBackup}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#4A5D36] hover:bg-[#576D40] text-xs font-medium text-white cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-[#5B7042] hover:bg-[#6A824E] text-xs font-medium text-white cursor-pointer"
             >
               <Download className="w-4 h-4" />
               Baixar backup completo (.json)
             </button>
           </div>
 
-          <div className="rounded-xl border border-white/[0.07] bg-[#14181D] p-6 space-y-4">
+          <div className="rounded-sm border border-white/[0.07] bg-[#0B0D10] p-6 space-y-4">
             <h2 className="font-display text-base font-semibold text-[#F3F5F7]">
               Dados Demonstrativos Isolados (Fictícios)
             </h2>
@@ -897,9 +897,9 @@ export const AdminPage: React.FC = () => {
                   setBanner('Dados demonstrativos fictícios carregados.');
                   await loadData();
                 }}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-white/10 bg-[#1B2027] hover:bg-[#232A33] text-xs text-[#ECEFF2] cursor-pointer"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-sm border border-white/10 bg-[#121519] hover:bg-[#191D23] text-xs text-[#ECEFF2] cursor-pointer"
               >
-                <Database className="w-3.5 h-3.5 text-[#8EA872]" />
+                <Database className="w-3.5 h-3.5 text-[#95AF70]" />
                 Carregar dados fictícios
               </button>
               <button
@@ -909,7 +909,7 @@ export const AdminPage: React.FC = () => {
                   setBanner('Todos os dados fictícios foram removidos preservando cadastros reais.');
                   await loadData();
                 }}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-red-500/30 bg-red-950/25 hover:bg-red-950/40 text-xs text-red-200 cursor-pointer"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-sm border border-red-500/30 bg-red-950/25 hover:bg-red-950/40 text-xs text-red-200 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 Remover dados fictícios
@@ -922,7 +922,7 @@ export const AdminPage: React.FC = () => {
       {/* User Create / Edit Permissions Modal */}
       {userModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 overflow-y-auto">
-          <div className="w-full max-w-2xl rounded-xl border border-white/10 bg-[#14181D] my-8 overflow-hidden">
+          <div className="w-full max-w-2xl rounded-sm border border-white/10 bg-[#0B0D10] my-8 overflow-hidden">
             <div className="px-6 py-4 border-b border-white/[0.07] flex items-center justify-between">
               <h2 className="font-display text-base font-semibold text-[#F3F5F7]">
                 {editingUser ? `Permissões — ${editingUser.fullName}` : 'Cadastrar Novo Usuário'}
@@ -947,7 +947,7 @@ export const AdminPage: React.FC = () => {
                     value={uUsername}
                     onChange={(e) => setUUsername(e.target.value)}
                     placeholder="Ex.: sgt.silva"
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white placeholder:text-[#5B646E]"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white placeholder:text-[#5B646E]"
                   />
                 </div>
                 <div>
@@ -966,7 +966,7 @@ export const AdminPage: React.FC = () => {
                         ? 'Mín. 6 caracteres'
                         : 'Vazio = define a senha no 1º acesso'
                     }
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white placeholder:text-[#5B646E]"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white placeholder:text-[#5B646E]"
                   />
                 </div>
                 <div>
@@ -975,7 +975,7 @@ export const AdminPage: React.FC = () => {
                     required
                     value={uFullName}
                     onChange={(e) => setUFullName(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                   />
                 </div>
                 <div>
@@ -986,7 +986,7 @@ export const AdminPage: React.FC = () => {
                     value={uEmail}
                     onChange={(e) => setUEmail(e.target.value)}
                     placeholder="Opcional se usar login"
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] disabled:opacity-50 text-sm text-white placeholder:text-[#5B646E]"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] disabled:opacity-50 text-sm text-white placeholder:text-[#5B646E]"
                   />
                 </div>
                 <div>
@@ -995,7 +995,7 @@ export const AdminPage: React.FC = () => {
                     value={uRank}
                     onChange={(e) => setURank(e.target.value)}
                     placeholder="Ex.: 1º Sgt, Cb, Sd"
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                   />
                 </div>
                 <div>
@@ -1003,7 +1003,7 @@ export const AdminPage: React.FC = () => {
                   <input
                     value={uWarName}
                     onChange={(e) => setUWarName(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                   />
                 </div>
                 <div className="sm:col-span-2">
@@ -1015,7 +1015,7 @@ export const AdminPage: React.FC = () => {
                       setURole(nextRole);
                       setUPerms({ ...DEFAULT_PERMISSIONS_BY_ROLE[nextRole] });
                     }}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                   >
                     <option value="chefe">Chefe da Garagem (acesso total)</option>
                     <option value="adjunto">Adjunto (permissões configuráveis)</option>
@@ -1090,13 +1090,13 @@ export const AdminPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setUserModalOpen(false)}
-                  className="px-4 py-2 rounded-lg border border-white/10 text-xs text-[#B6BEC7]"
+                  className="px-4 py-2 rounded-sm border border-white/10 text-xs text-[#B6BEC7]"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-lg bg-[#4A5D36] hover:bg-[#576D40] text-xs font-medium text-white cursor-pointer"
+                  className="px-5 py-2 rounded-sm bg-[#5B7042] hover:bg-[#6A824E] text-xs font-medium text-white cursor-pointer"
                 >
                   Salvar usuário
                 </button>
@@ -1109,7 +1109,7 @@ export const AdminPage: React.FC = () => {
       {/* Create Category Modal */}
       {catOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-          <div className="w-full max-w-md rounded-xl border border-white/10 bg-[#14181D] overflow-hidden">
+          <div className="w-full max-w-md rounded-sm border border-white/10 bg-[#0B0D10] overflow-hidden">
             <div className="px-6 py-4 border-b border-white/[0.07] flex items-center justify-between">
               <h2 className="font-display text-base font-semibold text-[#F3F5F7]">
                 Nova Categoria de Viatura
@@ -1126,7 +1126,7 @@ export const AdminPage: React.FC = () => {
                   value={catName}
                   onChange={(e) => setCatName(e.target.value)}
                   placeholder="Ex.: Motocicletas, Ambulâncias, Blindados"
-                  className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                  className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                 />
               </div>
               <div>
@@ -1134,7 +1134,7 @@ export const AdminPage: React.FC = () => {
                 <input
                   value={catDesc}
                   onChange={(e) => setCatDesc(e.target.value)}
-                  className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                  className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                 />
               </div>
               <div className="space-y-2">
@@ -1161,13 +1161,13 @@ export const AdminPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setCatOpen(false)}
-                  className="px-4 py-2 rounded-lg border border-white/10 text-xs text-[#B6BEC7]"
+                  className="px-4 py-2 rounded-sm border border-white/10 text-xs text-[#B6BEC7]"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-lg bg-[#4A5D36] hover:bg-[#576D40] text-xs font-medium text-white cursor-pointer"
+                  className="px-5 py-2 rounded-sm bg-[#5B7042] hover:bg-[#6A824E] text-xs font-medium text-white cursor-pointer"
                 >
                   Criar categoria
                 </button>

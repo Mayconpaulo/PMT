@@ -1,7 +1,7 @@
-// Web Push event handlers imported by the PWA Service Worker (SIGA-PMT)
+// Web Push event handlers imported by the PWA Service Worker (PMT)
 self.addEventListener('push', (event) => {
   let payload = {
-    title: 'SIGA-PMT — Gestão da Garagem',
+    title: 'PMT — Pelotão de Manutenção e Transporte',
     body: 'Nova atualização operacional registrada.',
     url: '/',
   };

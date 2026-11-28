@@ -329,8 +329,8 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
   if (loading && !dossier) {
     return (
       <div className="space-y-6">
-        <div className="h-10 w-48 rounded-lg bg-[#14181D] animate-pulse" />
-        <div className="h-96 rounded-xl bg-[#14181D] animate-pulse" />
+        <div className="h-10 w-48 rounded-sm bg-[#0B0D10] animate-pulse" />
+        <div className="h-96 rounded-sm bg-[#0B0D10] animate-pulse" />
       </div>
     );
   }
@@ -346,7 +346,7 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
           <ArrowLeft className="w-4 h-4" />
           Voltar para viaturas
         </button>
-        <div className="rounded-xl border border-red-500/25 bg-red-950/20 p-6 text-sm text-red-200">
+        <div className="rounded-sm border border-red-500/25 bg-red-950/20 p-6 text-sm text-red-200">
           {error || 'Prontuário indisponível.'}
         </div>
       </div>
@@ -387,9 +387,9 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
             <button
               type="button"
               onClick={() => setReqOpen(true)}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-white/10 bg-[#15191E] hover:bg-[#1C222A] text-xs font-medium text-[#E4E8EC] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-sm border border-white/10 bg-[#0C0E11] hover:bg-[#1C222A] text-xs font-medium text-[#E4E8EC] transition-colors cursor-pointer"
             >
-              <Send className="w-3.5 h-3.5 text-[#8EA872]" />
+              <Send className="w-3.5 h-3.5 text-[#95AF70]" />
               Propor alteração
             </button>
           )}
@@ -397,7 +397,7 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
             <button
               type="button"
               onClick={() => setEditOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#4A5D36] hover:bg-[#576D40] text-xs font-medium text-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-sm bg-[#5B7042] hover:bg-[#6A824E] text-xs font-medium text-white transition-colors cursor-pointer"
             >
               <Edit3 className="w-3.5 h-3.5" />
               Editar prontuário oficial
@@ -407,12 +407,12 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
       </div>
 
       {banner && (
-        <div className="rounded-xl border border-[#5D7445]/40 bg-[#4A5D36]/15 px-4 py-3 text-xs text-[#D6E5C5]">
+        <div className="rounded-sm border border-[#7E965C]/40 bg-[#5B7042]/15 px-4 py-3 text-xs text-[#D6E5C5]">
           {banner}
         </div>
       )}
       {error && (
-        <div className="rounded-xl border border-red-500/25 bg-red-950/20 px-4 py-3 text-xs text-red-200">
+        <div className="rounded-sm border border-red-500/25 bg-red-950/20 px-4 py-3 text-xs text-red-200">
           {error}
         </div>
       )}
@@ -429,11 +429,11 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
           />
         </div>
 
-        <div className="lg:col-span-5 rounded-xl border border-white/[0.07] bg-[#14181D] p-6 flex flex-col justify-between space-y-6">
+        <div className="lg:col-span-5 rounded-sm border border-white/[0.07] bg-[#0B0D10] p-6 flex flex-col justify-between space-y-6">
           <div className="space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <div className="text-xs text-[#8EA872] font-medium flex items-center gap-2">
+                <div className="text-xs text-[#95AF70] font-medium flex items-center gap-2">
                   <span>{v.categoryName}</span>
                   {v.isDemo && (
                     <>
@@ -520,9 +520,9 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
             key={tab.id}
             type="button"
             onClick={() => setActiveTab(tab.id)}
-            className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-3.5 py-2 rounded-sm text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               activeTab === tab.id
-                ? 'bg-[#4A5D36] text-white'
+                ? 'bg-[#5B7042] text-white'
                 : 'text-[#9BA3AC] hover:text-white hover:bg-white/[0.04]'
             }`}
           >
@@ -534,7 +534,7 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
       {/* Tab Content */}
       {activeTab === 'overview' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-6 rounded-xl border border-white/[0.07] bg-[#14181D] p-5 space-y-3">
+          <div className="lg:col-span-6 rounded-sm border border-white/[0.07] bg-[#0B0D10] p-5 space-y-3">
             <h2 className="font-display text-sm font-semibold text-[#F3F5F7]">
               Observações do Prontuário
             </h2>
@@ -543,7 +543,7 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
             </p>
           </div>
 
-          <div className="lg:col-span-6 rounded-xl border border-white/[0.07] bg-[#14181D] p-5 space-y-4">
+          <div className="lg:col-span-6 rounded-sm border border-white/[0.07] bg-[#0B0D10] p-5 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-display text-sm font-semibold text-[#F3F5F7]">
                 Documentos e Fotografias Associadas
@@ -552,7 +552,7 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
                 <button
                   type="button"
                   onClick={() => setDocOpen(true)}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A5C088] hover:text-[#C4DFAA] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A2BC7C] hover:text-[#C4DFAA] cursor-pointer"
                 >
                   <Upload className="w-3.5 h-3.5" />
                   Anexar arquivo
@@ -569,7 +569,7 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
                 {dossier.documents.map((doc) => (
                   <div key={doc.id} className="py-3 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
-                      <FileText className="w-4 h-4 text-[#8EA872] shrink-0" />
+                      <FileText className="w-4 h-4 text-[#95AF70] shrink-0" />
                       <div className="min-w-0">
                         <div className="text-xs font-medium text-[#ECEFF2] truncate">
                           {doc.title}
@@ -582,7 +582,7 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
                     <button
                       type="button"
                       onClick={() => openProtectedFile(doc.fileUrl)}
-                      className="inline-flex items-center gap-1 text-xs text-[#A5C088] hover:underline shrink-0 cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs text-[#A2BC7C] hover:underline shrink-0 cursor-pointer"
                     >
                       Abrir
                       <ExternalLink className="w-3 h-3" />
@@ -597,8 +597,8 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
 
       {activeTab === 'maintenance' && (
         <div className="space-y-6">
-          <div className="rounded-xl border border-white/[0.07] bg-[#14181D] overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-white/[0.07] bg-[#101418] text-xs font-semibold text-[#E4E8EC]">
+          <div className="rounded-sm border border-white/[0.07] bg-[#0B0D10] overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-white/[0.07] bg-[#090B0D] text-xs font-semibold text-[#E4E8EC]">
               Planos de Manutenção Preventiva
             </div>
             {dossier.maintenancePlans.length === 0 ? (
@@ -645,8 +645,8 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
             )}
           </div>
 
-          <div className="rounded-xl border border-white/[0.07] bg-[#14181D] overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-white/[0.07] bg-[#101418] text-xs font-semibold text-[#E4E8EC]">
+          <div className="rounded-sm border border-white/[0.07] bg-[#0B0D10] overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-white/[0.07] bg-[#090B0D] text-xs font-semibold text-[#E4E8EC]">
               Histórico de Serviços Executados
             </div>
             {dossier.maintenanceLogs.length === 0 ? (
@@ -679,19 +679,19 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
       {activeTab === 'fuel' && (
         <div className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="rounded-xl border border-white/[0.07] bg-[#14181D] p-4">
+            <div className="rounded-sm border border-white/[0.07] bg-[#0B0D10] p-4">
               <div className="text-xs text-[#8D96A0]">Consumo médio calculado</div>
               <div className="font-mono-num text-xl font-semibold text-[#F3F5F7] mt-1">
                 {dossier.fuelSummary.avgKmPerL ? `${dossier.fuelSummary.avgKmPerL} km/L` : '—'}
               </div>
             </div>
-            <div className="rounded-xl border border-white/[0.07] bg-[#14181D] p-4">
+            <div className="rounded-sm border border-white/[0.07] bg-[#0B0D10] p-4">
               <div className="text-xs text-[#8D96A0]">Total abastecido</div>
               <div className="font-mono-num text-xl font-semibold text-[#F3F5F7] mt-1">
                 {dossier.fuelSummary.totalFuelLiters.toLocaleString('pt-BR')} L
               </div>
             </div>
-            <div className="rounded-xl border border-white/[0.07] bg-[#14181D] p-4">
+            <div className="rounded-sm border border-white/[0.07] bg-[#0B0D10] p-4">
               <div className="text-xs text-[#8D96A0]">Despesa acumulada</div>
               <div className="font-mono-num text-xl font-semibold text-[#F3F5F7] mt-1">
                 R$ {dossier.fuelSummary.totalFuelCost.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
@@ -699,7 +699,7 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
             </div>
           </div>
 
-          <div className="rounded-xl border border-white/[0.07] bg-[#14181D] overflow-hidden">
+          <div className="rounded-sm border border-white/[0.07] bg-[#0B0D10] overflow-hidden">
             {dossier.fuelLogs.length === 0 ? (
               <div className="p-6 text-xs text-[#7E8791]">
                 Nenhum abastecimento registrado para esta viatura.
@@ -736,8 +736,8 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
 
       {activeTab === 'odometer' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="rounded-xl border border-white/[0.07] bg-[#14181D] overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-white/[0.07] bg-[#101418] text-xs font-semibold text-[#E4E8EC]">
+          <div className="rounded-sm border border-white/[0.07] bg-[#0B0D10] overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-white/[0.07] bg-[#090B0D] text-xs font-semibold text-[#E4E8EC]">
               Histórico de Quilometragem
             </div>
             <div className="divide-y divide-white/[0.06]">
@@ -766,8 +766,8 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
             </div>
           </div>
 
-          <div className="rounded-xl border border-white/[0.07] bg-[#14181D] overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-white/[0.07] bg-[#101418] text-xs font-semibold text-[#E4E8EC]">
+          <div className="rounded-sm border border-white/[0.07] bg-[#0B0D10] overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-white/[0.07] bg-[#090B0D] text-xs font-semibold text-[#E4E8EC]">
               Histórico de Situação e Disponibilidade
             </div>
             <div className="divide-y divide-white/[0.06]">
@@ -792,8 +792,8 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
 
       {activeTab === 'history' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="rounded-xl border border-white/[0.07] bg-[#14181D] overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-white/[0.07] bg-[#101418] text-xs font-semibold text-[#E4E8EC]">
+          <div className="rounded-sm border border-white/[0.07] bg-[#0B0D10] overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-white/[0.07] bg-[#090B0D] text-xs font-semibold text-[#E4E8EC]">
               Solicitações da Viatura
             </div>
             {dossier.changeRequests.length === 0 ? (
@@ -821,8 +821,8 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
             )}
           </div>
 
-          <div className="rounded-xl border border-white/[0.07] bg-[#14181D] overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-white/[0.07] bg-[#101418] text-xs font-semibold text-[#E4E8EC]">
+          <div className="rounded-sm border border-white/[0.07] bg-[#0B0D10] overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-white/[0.07] bg-[#090B0D] text-xs font-semibold text-[#E4E8EC]">
               Trilha de Auditoria Imutável
             </div>
             <div className="divide-y divide-white/[0.06]">
@@ -846,7 +846,7 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
       {/* Modal: Request Change (Approval Flow) */}
       {reqOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 overflow-y-auto">
-          <div className="w-full max-w-lg rounded-xl border border-white/10 bg-[#14181D] overflow-hidden">
+          <div className="w-full max-w-lg rounded-sm border border-white/10 bg-[#0B0D10] overflow-hidden">
             <div className="px-6 py-4 border-b border-white/[0.07] flex items-center justify-between">
               <div>
                 <h2 className="font-display text-base font-semibold text-[#F3F5F7]">
@@ -869,7 +869,7 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
                 <select
                   value={reqType}
                   onChange={(e) => setReqType(e.target.value as typeof reqType)}
-                  className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                  className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                 >
                   <option value="odometer">Atualização de quilometragem</option>
                   <option value="status">Alteração da situação da viatura</option>
@@ -890,7 +890,7 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
                     min={0}
                     value={reqKm}
                     onChange={(e) => setReqKm(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm font-mono-num text-white"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm font-mono-num text-white"
                   />
                 </div>
               )}
@@ -903,7 +903,7 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
                   <select
                     value={reqStatus}
                     onChange={(e) => setReqStatus(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                   >
                     {statuses.map((s) => (
                       <option key={s.slug} value={s.slug}>
@@ -924,7 +924,7 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
                       required
                       value={reqServiceName}
                       onChange={(e) => setReqServiceName(e.target.value)}
-                      className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                      className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                     />
                   </div>
                   <div>
@@ -936,7 +936,7 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
                       required
                       value={reqServiceDate}
                       onChange={(e) => setReqServiceDate(e.target.value)}
-                      className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm font-mono-num text-white"
+                      className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm font-mono-num text-white"
                     />
                   </div>
                   <div>
@@ -949,7 +949,7 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
                       min={0}
                       value={reqKm}
                       onChange={(e) => setReqKm(e.target.value)}
-                      className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm font-mono-num text-white"
+                      className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm font-mono-num text-white"
                     />
                   </div>
                 </div>
@@ -964,7 +964,7 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
                     <input
                       value={reqPlate}
                       onChange={(e) => setReqPlate(e.target.value)}
-                      className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm font-mono-num text-white"
+                      className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm font-mono-num text-white"
                     />
                   </div>
                   <div>
@@ -975,7 +975,7 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
                       rows={2}
                       value={reqNotes}
                       onChange={(e) => setReqNotes(e.target.value)}
-                      className="w-full p-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                      className="w-full p-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                     />
                   </div>
                 </div>
@@ -992,14 +992,14 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
                   value={reqJustification}
                   onChange={(e) => setReqJustification(e.target.value)}
                   placeholder="Explique o motivo da atualização proposta..."
-                  className="w-full p-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                  className="w-full p-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                 />
               </div>
 
               {isOnline && (
                 <div>
-                  <label className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-white/10 bg-[#0F1317] text-xs text-[#C8D0D8] cursor-pointer">
-                    <Upload className="w-3.5 h-3.5 text-[#8EA872]" />
+                  <label className="inline-flex items-center gap-2 px-3 py-2 rounded-sm border border-white/10 bg-[#070809] text-xs text-[#C8D0D8] cursor-pointer">
+                    <Upload className="w-3.5 h-3.5 text-[#95AF70]" />
                     {reqAttachment ? 'Comprovante anexado' : 'Anexar foto ou comprovante (opcional)'}
                     <input
                       type="file"
@@ -1020,14 +1020,14 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
                 <button
                   type="button"
                   onClick={() => setReqOpen(false)}
-                  className="px-4 py-2 rounded-lg border border-white/10 text-xs text-[#B6BEC7]"
+                  className="px-4 py-2 rounded-sm border border-white/10 text-xs text-[#B6BEC7]"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={submittingReq}
-                  className="px-5 py-2 rounded-lg bg-[#4A5D36] hover:bg-[#576D40] text-xs font-medium text-white cursor-pointer"
+                  className="px-5 py-2 rounded-sm bg-[#5B7042] hover:bg-[#6A824E] text-xs font-medium text-white cursor-pointer"
                 >
                   {submittingReq
                     ? 'Enviando...'
@@ -1044,7 +1044,7 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
       {/* Modal: Direct Official Edit (Chefe / Authorized Manager) */}
       {editOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 overflow-y-auto">
-          <div className="w-full max-w-xl rounded-xl border border-white/10 bg-[#14181D] overflow-hidden">
+          <div className="w-full max-w-xl rounded-sm border border-white/10 bg-[#0B0D10] overflow-hidden">
             <div className="px-6 py-4 border-b border-white/[0.07] flex items-center justify-between">
               <h2 className="font-display text-base font-semibold text-[#F3F5F7]">
                 Editar Prontuário Oficial — {v.prefix}
@@ -1062,7 +1062,7 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
                     required
                     value={editBrand}
                     onChange={(e) => setEditBrand(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                   />
                 </div>
                 <div>
@@ -1071,7 +1071,7 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
                     required
                     value={editModel}
                     onChange={(e) => setEditModel(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                   />
                 </div>
                 <div>
@@ -1080,7 +1080,7 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
                     type="number"
                     value={editYear}
                     onChange={(e) => setEditYear(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm font-mono-num text-white"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm font-mono-num text-white"
                   />
                 </div>
                 <div>
@@ -1091,7 +1091,7 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
                     min={0}
                     value={editKm}
                     onChange={(e) => setEditKm(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm font-mono-num text-white"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm font-mono-num text-white"
                   />
                 </div>
                 <div>
@@ -1099,7 +1099,7 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
                   <input
                     value={editPlate}
                     onChange={(e) => setEditPlate(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm font-mono-num text-white"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm font-mono-num text-white"
                   />
                 </div>
                 <div>
@@ -1107,7 +1107,7 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
                   <input
                     value={editAsset}
                     onChange={(e) => setEditAsset(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm font-mono-num text-white"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm font-mono-num text-white"
                   />
                 </div>
                 <div>
@@ -1115,7 +1115,7 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
                   <select
                     value={editStatus}
                     onChange={(e) => setEditStatus(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                   >
                     {statuses.map((s) => (
                       <option key={s.slug} value={s.slug}>
@@ -1129,7 +1129,7 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
                   <select
                     value={editSponsor}
                     onChange={(e) => setEditSponsor(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                   >
                     <option value="">Sem padrinho atribuído</option>
                     {usersList.map((u) => (
@@ -1148,7 +1148,7 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
                   rows={2}
                   value={editNotes}
                   onChange={(e) => setEditNotes(e.target.value)}
-                  className="w-full p-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                  className="w-full p-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                 />
               </div>
 
@@ -1163,7 +1163,7 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
                   value={editJustification}
                   onChange={(e) => setEditJustification(e.target.value)}
                   placeholder="Informe o motivo operacional/administrativo..."
-                  className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                  className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                 />
               </div>
 
@@ -1171,14 +1171,14 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
                 <button
                   type="button"
                   onClick={() => setEditOpen(false)}
-                  className="px-4 py-2 rounded-lg border border-white/10 text-xs text-[#B6BEC7]"
+                  className="px-4 py-2 rounded-sm border border-white/10 text-xs text-[#B6BEC7]"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={savingEdit}
-                  className="px-5 py-2 rounded-lg bg-[#4A5D36] hover:bg-[#576D40] text-xs font-medium text-white cursor-pointer"
+                  className="px-5 py-2 rounded-sm bg-[#5B7042] hover:bg-[#6A824E] text-xs font-medium text-white cursor-pointer"
                 >
                   {savingEdit ? 'Salvando...' : 'Salvar alterações oficiais'}
                 </button>
@@ -1191,7 +1191,7 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
       {/* Modal: Attach Document */}
       {docOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-          <div className="w-full max-w-md rounded-xl border border-white/10 bg-[#14181D] overflow-hidden">
+          <div className="w-full max-w-md rounded-sm border border-white/10 bg-[#0B0D10] overflow-hidden">
             <div className="px-6 py-4 border-b border-white/[0.07] flex items-center justify-between">
               <h2 className="font-display text-base font-semibold text-[#F3F5F7]">
                 Anexar Documento / Fotografia
@@ -1208,7 +1208,7 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
                   value={docTitle}
                   onChange={(e) => setDocTitle(e.target.value)}
                   placeholder="Ex.: Laudo de inspeção ou foto lateral"
-                  className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                  className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                 />
               </div>
               <div>
@@ -1216,7 +1216,7 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
                 <select
                   value={docType}
                   onChange={(e) => setDocType(e.target.value as typeof docType)}
-                  className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                  className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                 >
                   <option value="documento">Documento</option>
                   <option value="foto">Fotografia</option>
@@ -1225,8 +1225,8 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
                 </select>
               </div>
               <div>
-                <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-white/10 bg-[#0F1317] text-xs text-[#C8D0D8] cursor-pointer">
-                  <Upload className="w-3.5 h-3.5 text-[#8EA872]" />
+                <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-sm border border-white/10 bg-[#070809] text-xs text-[#C8D0D8] cursor-pointer">
+                  <Upload className="w-3.5 h-3.5 text-[#95AF70]" />
                   {uploadingDoc
                     ? 'Enviando...'
                     : docFile
@@ -1255,21 +1255,21 @@ export const VehicleDossierPage: React.FC<VehicleDossierPageProps> = ({
                 <input
                   value={docNotes}
                   onChange={(e) => setDocNotes(e.target.value)}
-                  className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                  className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                 />
               </div>
               <div className="pt-2 flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setDocOpen(false)}
-                  className="px-4 py-2 rounded-lg border border-white/10 text-xs text-[#B6BEC7]"
+                  className="px-4 py-2 rounded-sm border border-white/10 text-xs text-[#B6BEC7]"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={!docFile}
-                  className="px-4 py-2 rounded-lg bg-[#4A5D36] disabled:opacity-40 text-xs font-medium text-white cursor-pointer"
+                  className="px-4 py-2 rounded-sm bg-[#5B7042] disabled:opacity-40 text-xs font-medium text-white cursor-pointer"
                 >
                   Salvar anexo
                 </button>

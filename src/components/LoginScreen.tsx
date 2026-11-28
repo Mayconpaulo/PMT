@@ -1,52 +1,44 @@
 import React, { useState } from 'react';
 import {
   ArrowLeft,
-  CheckCircle2,
+  ArrowRight,
   Download,
   Eye,
   EyeOff,
   KeyRound,
   Lock,
-  Shield,
   Smartphone,
   User,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { usePWAInstall } from '../hooks/usePWAInstall';
+import loginFleetBg from '../assets/images/login_fleet_formation_1795889478345.jpg';
 
-type LoginStep = 'identify' | 'set_password' | 'password';
+type LoginStep = 'login' | 'set_password';
 
 export const LoginScreen: React.FC = () => {
-  const {
-    checkUserAccess,
-    setInitialPassword,
-    signInWithPassword,
-    authError,
-    clearAuthError,
-  } = useAuth();
+  const { setInitialPassword, signInWithPassword, authError, clearAuthError } = useAuth();
   const { isInstallable, isIOS, install } = usePWAInstall();
 
-  const [step, setStep] = useState<LoginStep>('identify');
+  const [step, setStep] = useState<LoginStep>('login');
   const [showIOSModal, setShowIOSModal] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
 
   const [identifier, setIdentifier] = useState('');
-  const [resolvedUsername, setResolvedUsername] = useState('');
-  const [resolvedName, setResolvedName] = useState('');
-
-  // Existing password step
   const [password, setPassword] = useState('');
 
-  // First-access password definition step
+  // First-access password definition fallback (for newly created users without a password yet)
+  const [resolvedUsername, setResolvedUsername] = useState('');
+  const [resolvedName, setResolvedName] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
   const displayError = localError || authError;
 
-  const resetToIdentify = () => {
-    setStep('identify');
+  const resetToLogin = () => {
+    setStep('login');
     setPassword('');
     setNewPassword('');
     setConfirmPassword('');
@@ -55,29 +47,27 @@ export const LoginScreen: React.FC = () => {
     clearAuthError();
   };
 
-  const handleCheckUser = async (e: React.FormEvent) => {
+  const handleDirectLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLocalError(null);
     clearAuthError();
+
     const trimmed = identifier.trim();
     if (!trimmed) {
-      setLocalError('Informe seu nome de usuário.');
+      setLocalError('Informe seu usuário.');
       return;
     }
 
     setSubmitting(true);
     try {
-      const result = await checkUserAccess(trimmed);
-      setResolvedUsername(result.username || trimmed.toLowerCase());
-      setResolvedName(result.displayName || '');
-      setShowPassword(false);
-      if (result.nextStep === 'set_password') {
-        setNewPassword('');
+      const res = await signInWithPassword(trimmed, password);
+      if (res.needsPasswordSetup) {
+        setResolvedUsername(res.username || trimmed.toLowerCase());
+        setResolvedName(res.displayName || '');
+        setNewPassword(password.length >= 6 ? password : '');
         setConfirmPassword('');
+        setShowPassword(false);
         setStep('set_password');
-      } else {
-        setPassword('');
-        setStep('password');
       }
     } catch {
       // Error surfaced via authError
@@ -110,115 +100,82 @@ export const LoginScreen: React.FC = () => {
     }
   };
 
-  const handlePasswordLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLocalError(null);
-    clearAuthError();
-
-    if (!password) {
-      setLocalError('Digite sua senha para continuar.');
-      return;
-    }
-
-    setSubmitting(true);
-    try {
-      const res = await signInWithPassword(resolvedUsername || identifier.trim(), password);
-      if (res.needsPasswordSetup) {
-        setResolvedUsername(res.username || identifier.trim().toLowerCase());
-        setResolvedName(res.displayName || '');
-        setStep('set_password');
-      }
-    } catch {
-      // Error surfaced via authError
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
   return (
-    <div className="min-h-screen bg-[#0E1114] text-[#ECEFF2] flex flex-col justify-between">
-      <header className="px-6 py-5 border-b border-white/[0.07] flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-[#181E17] border border-[#4D5D3B] flex items-center justify-center">
-            <Shield className="w-4 h-4 text-[#8EA872]" />
-          </div>
-          <span className="font-display font-semibold tracking-tight text-base text-[#F3F5F7] whitespace-nowrap">
-            SIGA-PMT
-          </span>
-        </div>
+    <div className="relative min-h-screen bg-[#070809] text-[#F2F4F6] flex flex-col justify-between overflow-hidden">
+      {/* Full-Bleed Blurred Fleet Formation Backdrop with Restrained Opacity & Dark Scrim */}
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#070809]">
+        <img
+          src={loginFleetBg}
+          alt=""
+          aria-hidden="true"
+          referrerPolicy="no-referrer"
+          className="w-full h-full object-cover object-center scale-105 blur-[4px] opacity-40"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-[#070809]/80 via-[#070809]/55 to-[#070809]/92"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[radial-gradient(ellipse_65%_55%_at_50%_46%,transparent_0%,rgba(7,8,9,0.68)_100%)]"
+        />
+      </div>
 
+      {/* Minimalist Top Bar (optional install action only) */}
+      <header className="relative z-10 px-6 sm:px-10 h-16 flex items-center justify-end">
         {(isInstallable || isIOS) && (
           <button
             type="button"
             onClick={() => (isInstallable ? install() : setShowIOSModal(true))}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-white/10 bg-[#15191E] text-xs font-medium text-[#DDE2E7] hover:bg-[#1C2228] transition-colors whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-sm border border-white/15 bg-[#0B0D10]/55 backdrop-blur-md hover:bg-[#0B0D10]/80 text-xs font-medium text-[#E4E8EC] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5 text-[#8EA872]" />
+            <Download className="w-3.5 h-3.5 text-[#95AF70]" />
             Instalar aplicativo
           </button>
         )}
       </header>
 
-      <main className="flex-1 flex items-center justify-center px-6 py-10">
-        <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-6 space-y-6">
-            <p className="text-xs font-medium text-[#8EA872] tracking-wide">
-              Pelotão de Manutenção e Transporte
-            </p>
-            <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#F3F5F7] leading-tight">
-              Sistema de Gestão Operacional da Garagem
-            </h1>
-            <p className="text-sm sm:text-base text-[#9BA3AC] leading-relaxed max-w-xl">
-              Controle integrado da frota de viaturas do batalhão com prontuários digitais,
-              acompanhamento de disponibilidade, abastecimentos, planos preventivos e fluxo
-              auditável de solicitações e aprovações.
-            </p>
-
-            <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-[#A9B2BC]">
-              <div className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-[#7D9662] shrink-0 mt-0.5" />
-                <span>Prontuários individuais com visualização 3D interativa por categoria</span>
-              </div>
-              <div className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-[#7D9662] shrink-0 mt-0.5" />
-                <span>Controle de acesso granular validado no servidor e banco de dados</span>
-              </div>
-              <div className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-[#7D9662] shrink-0 mt-0.5" />
-                <span>Alertas automáticos de manutenção preventiva por tempo e quilometragem</span>
-              </div>
-              <div className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-[#7D9662] shrink-0 mt-0.5" />
-                <span>Aplicativo instalável (PWA) com consulta offline e sincronização segura</span>
-              </div>
+      {/* Centered Monolithic Command Identity + Frosted Translucent Login Panel */}
+      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-5 sm:px-8 py-6">
+        <div className="w-full max-w-[440px] flex flex-col items-center space-y-7">
+          {/* Primary Emphasis: PMT + Pelotão de Manutenção e Transporte (No Logo) */}
+          <div className="text-center space-y-2">
+            <div className="font-display text-6xl sm:text-7xl font-extrabold tracking-[0.18em] text-white leading-none pl-[0.18em]">
+              PMT
             </div>
+            <h1 className="font-display text-2xl sm:text-[30px] font-bold tracking-[0.04em] text-[#E6ECE0] leading-tight">
+              Pelotão de Manutenção e Transporte
+            </h1>
           </div>
 
-          <div className="lg:col-span-6">
-            <div className="rounded-xl border border-white/[0.08] bg-[#14181D] p-6 sm:p-7 space-y-5">
-              {step === 'identify' && (
-                <form onSubmit={handleCheckUser} className="space-y-4">
-                  <div className="space-y-1">
-                    <h2 className="font-display text-lg font-semibold text-[#F3F5F7]">
-                      Acesso ao sistema
-                    </h2>
-                    <p className="text-xs text-[#9BA3AC] leading-relaxed">
-                      Informe seu nome de usuário para continuar. No primeiro acesso, você escolherá
-                      sua senha na tela seguinte.
-                    </p>
+          {/* Frosted Translucent Login Monolith */}
+          <div className="w-full rounded-sm border border-white/[0.15] bg-[#0B0D10]/60 backdrop-blur-xl p-7 sm:p-8 shadow-[0_28px_80px_rgba(0,0,0,0.72)]">
+            {step === 'login' && (
+              <form onSubmit={handleDirectLogin} className="space-y-5">
+                <div className="border-b border-white/[0.09] pb-4">
+                  <h2 className="font-display text-2xl font-bold tracking-wide text-white">
+                    Acesso ao Sistema
+                  </h2>
+                </div>
+
+                {displayError && (
+                  <div className="rounded-sm border border-red-500/35 bg-red-950/50 px-3.5 py-2.5 text-xs text-red-200">
+                    {displayError}
                   </div>
+                )}
 
-                  {displayError && (
-                    <div className="rounded-lg border border-red-500/30 bg-red-950/30 px-3.5 py-2.5 text-xs text-red-200">
-                      {displayError}
-                    </div>
-                  )}
-
+                <div className="space-y-4">
                   <div>
-                    <label className="block text-xs text-[#B6BEC7] mb-1.5">Usuário</label>
+                    <label
+                      htmlFor="login-username"
+                      className="block text-xs font-medium text-[#CFD6DE] mb-2"
+                    >
+                      Usuário
+                    </label>
                     <div className="relative">
-                      <User className="w-4 h-4 text-[#6F7882] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <User className="w-4 h-4 text-[#7C858F] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
+                        id="login-username"
                         type="text"
                         required
                         autoFocus
@@ -227,185 +184,112 @@ export const LoginScreen: React.FC = () => {
                         autoCorrect="off"
                         value={identifier}
                         onChange={(e) => setIdentifier(e.target.value)}
-                        placeholder="chefe"
-                        className="w-full h-11 pl-10 pr-3.5 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white placeholder:text-[#5B646E] focus:outline-none focus:border-[#6B8250]"
+                        className="w-full h-12 pl-10 pr-4 rounded-sm border border-white/[0.14] bg-[#070809]/70 text-sm text-white focus:outline-none focus:border-[#8AA368] transition-colors"
                       />
                     </div>
                   </div>
-
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="w-full min-h-[46px] px-4 py-2.5 rounded-lg bg-[#4A5D36] hover:bg-[#576D40] disabled:opacity-60 text-white font-medium text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <Lock className="w-4 h-4" />
-                    {submitting ? 'Verificando...' : 'Entrar'}
-                  </button>
-
-                  <div className="pt-3 border-t border-white/[0.07]">
-                    <p className="text-[11px] text-[#7E8791] leading-relaxed">
-                      Primeiro acesso do Chefe do PMT: digite{' '}
-                      <span className="font-mono-num text-[#B8CC9F]">chefe</span> e clique em{' '}
-                      <strong className="text-[#C8D0D8] font-medium">Entrar</strong> para definir
-                      sua senha. Novos usuários podem ser cadastrados depois em Administração →
-                      Usuários.
-                    </p>
-                  </div>
-                </form>
-              )}
-
-              {step === 'set_password' && (
-                <form onSubmit={handleSetInitialPassword} className="space-y-4">
-                  <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.07]">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-7 h-7 rounded-md bg-[#1C2418] border border-[#4D5D3B]/60 flex items-center justify-center shrink-0">
-                        <KeyRound className="w-3.5 h-3.5 text-[#9BB67D]" />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-xs font-medium text-[#F3F5F7] truncate">
-                          {resolvedName || resolvedUsername}
-                        </div>
-                        <div className="text-[11px] font-mono-num text-[#8EA872] truncate">
-                          @{resolvedUsername}
-                        </div>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={resetToIdentify}
-                      className="inline-flex items-center gap-1 text-xs text-[#9BA3AC] hover:text-white shrink-0 cursor-pointer"
-                    >
-                      <ArrowLeft className="w-3.5 h-3.5" />
-                      Trocar
-                    </button>
-                  </div>
-
-                  <div className="space-y-1">
-                    <h2 className="font-display text-lg font-semibold text-[#F3F5F7]">
-                      Definir senha de acesso
-                    </h2>
-                    <p className="text-xs text-[#9BA3AC] leading-relaxed">
-                      Primeiro acesso identificado. Escolha uma senha pessoal para proteger o
-                      sistema.
-                    </p>
-                  </div>
-
-                  {displayError && (
-                    <div className="rounded-lg border border-red-500/30 bg-red-950/30 px-3.5 py-2.5 text-xs text-red-200">
-                      {displayError}
-                    </div>
-                  )}
-
-                  <div className="space-y-3">
-                    <div>
-                      <label className="block text-xs text-[#B6BEC7] mb-1.5">Nova senha</label>
-                      <div className="relative">
-                        <input
-                          type={showPassword ? 'text' : 'password'}
-                          required
-                          autoFocus
-                          minLength={6}
-                          autoComplete="new-password"
-                          value={newPassword}
-                          onChange={(e) => setNewPassword(e.target.value)}
-                          placeholder="Mínimo de 6 caracteres"
-                          className="w-full h-11 pl-3.5 pr-10 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white placeholder:text-[#5B646E] focus:outline-none focus:border-[#6B8250]"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowPassword((v) => !v)}
-                          aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#7E8791] hover:text-white cursor-pointer"
-                        >
-                          {showPassword ? (
-                            <EyeOff className="w-4 h-4" />
-                          ) : (
-                            <Eye className="w-4 h-4" />
-                          )}
-                        </button>
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs text-[#B6BEC7] mb-1.5">Confirmar senha</label>
-                      <input
-                        type={showPassword ? 'text' : 'password'}
-                        required
-                        minLength={6}
-                        autoComplete="new-password"
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        placeholder="Digite a senha novamente"
-                        className="w-full h-11 px-3.5 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white placeholder:text-[#5B646E] focus:outline-none focus:border-[#6B8250]"
-                      />
-                    </div>
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="w-full min-h-[46px] px-4 py-2.5 rounded-lg bg-[#4A5D36] hover:bg-[#576D40] disabled:opacity-60 text-white font-medium text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <KeyRound className="w-4 h-4" />
-                    {submitting ? 'Salvando senha...' : 'Salvar senha e entrar'}
-                  </button>
-                </form>
-              )}
-
-              {step === 'password' && (
-                <form onSubmit={handlePasswordLogin} className="space-y-4">
-                  <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.07]">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-7 h-7 rounded-md bg-[#1B2027] border border-white/10 flex items-center justify-center shrink-0">
-                        <User className="w-3.5 h-3.5 text-[#8EA872]" />
-                      </div>
-                      <div className="text-xs font-mono-num text-[#DDE2E7] truncate">
-                        @{resolvedUsername}
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={resetToIdentify}
-                      className="inline-flex items-center gap-1 text-xs text-[#9BA3AC] hover:text-white shrink-0 cursor-pointer"
-                    >
-                      <ArrowLeft className="w-3.5 h-3.5" />
-                      Trocar usuário
-                    </button>
-                  </div>
-
-                  <div className="space-y-1">
-                    <h2 className="font-display text-lg font-semibold text-[#F3F5F7]">
-                      Informe sua senha
-                    </h2>
-                    <p className="text-xs text-[#9BA3AC] leading-relaxed">
-                      Digite a senha cadastrada para entrar no painel do PMT.
-                    </p>
-                  </div>
-
-                  {displayError && (
-                    <div className="rounded-lg border border-red-500/30 bg-red-950/30 px-3.5 py-2.5 text-xs text-red-200">
-                      {displayError}
-                    </div>
-                  )}
 
                   <div>
-                    <label className="block text-xs text-[#B6BEC7] mb-1.5">Senha</label>
+                    <label
+                      htmlFor="login-password"
+                      className="block text-xs font-medium text-[#CFD6DE] mb-2"
+                    >
+                      Senha
+                    </label>
                     <div className="relative">
+                      <Lock className="w-4 h-4 text-[#7C858F] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
+                        id="login-password"
                         type={showPassword ? 'text' : 'password'}
-                        required
-                        autoFocus
                         autoComplete="current-password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Digite sua senha"
-                        className="w-full h-11 pl-3.5 pr-10 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white placeholder:text-[#5B646E] focus:outline-none focus:border-[#6B8250]"
+                        className="w-full h-12 pl-10 pr-11 rounded-sm border border-white/[0.14] bg-[#070809]/70 text-sm text-white focus:outline-none focus:border-[#8AA368] transition-colors"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword((v) => !v)}
                         aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#7E8791] hover:text-white cursor-pointer"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#8D96A0] hover:text-white cursor-pointer"
+                      >
+                        {showPassword ? (
+                          <EyeOff className="w-4 h-4" />
+                        ) : (
+                          <Eye className="w-4 h-4" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full min-h-[48px] px-5 py-3 rounded-sm bg-[#5B7042] hover:bg-[#6A824E] disabled:opacity-60 text-white font-semibold text-sm tracking-wide transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>{submitting ? 'Entrando...' : 'Entrar'}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </form>
+            )}
+
+            {step === 'set_password' && (
+              <form onSubmit={handleSetInitialPassword} className="space-y-5">
+                <div className="flex items-center justify-between gap-2 pb-4 border-b border-white/[0.09]">
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-white truncate">
+                      {resolvedName || resolvedUsername}
+                    </div>
+                    <div className="text-xs font-mono-num text-[#A9C284] truncate">
+                      @{resolvedUsername}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={resetToLogin}
+                    className="inline-flex items-center gap-1.5 text-xs text-[#B6BEC7] hover:text-white shrink-0 cursor-pointer"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    Voltar
+                  </button>
+                </div>
+
+                <div className="space-y-1">
+                  <h2 className="font-display text-2xl font-bold tracking-wide text-white">
+                    Definir Senha de Acesso
+                  </h2>
+                  <p className="text-xs text-[#AEB6BF] leading-relaxed">
+                    Escolha uma senha pessoal para concluir seu acesso.
+                  </p>
+                </div>
+
+                {displayError && (
+                  <div className="rounded-sm border border-red-500/35 bg-red-950/50 px-3.5 py-2.5 text-xs text-red-200">
+                    {displayError}
+                  </div>
+                )}
+
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-medium text-[#CFD6DE] mb-2">
+                      Nova senha
+                    </label>
+                    <div className="relative">
+                      <input
+                        type={showPassword ? 'text' : 'password'}
+                        required
+                        autoFocus
+                        minLength={6}
+                        autoComplete="new-password"
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        className="w-full h-12 pl-4 pr-11 rounded-sm border border-white/[0.14] bg-[#070809]/70 text-sm text-white focus:outline-none focus:border-[#8AA368] transition-colors"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((v) => !v)}
+                        aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#8D96A0] hover:text-white cursor-pointer"
                       >
                         {showPassword ? (
                           <EyeOff className="w-4 h-4" />
@@ -416,34 +300,60 @@ export const LoginScreen: React.FC = () => {
                     </div>
                   </div>
 
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="w-full min-h-[46px] px-4 py-2.5 rounded-lg bg-[#4A5D36] hover:bg-[#576D40] disabled:opacity-60 text-white font-medium text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <Lock className="w-4 h-4" />
-                    {submitting ? 'Autenticando...' : 'Entrar'}
-                  </button>
-                </form>
-              )}
-            </div>
+                  <div>
+                    <label className="block text-xs font-medium text-[#CFD6DE] mb-2">
+                      Confirmar senha
+                    </label>
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      minLength={6}
+                      autoComplete="new-password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      className="w-full h-12 px-4 rounded-sm border border-white/[0.14] bg-[#070809]/70 text-sm text-white focus:outline-none focus:border-[#8AA368] transition-colors"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full min-h-[48px] px-5 py-3 rounded-sm bg-[#5B7042] hover:bg-[#6A824E] disabled:opacity-60 text-white font-semibold text-sm tracking-wide transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <KeyRound className="w-4 h-4" />
+                  {submitting ? 'Salvando senha...' : 'Salvar senha e entrar'}
+                </button>
+              </form>
+            )}
+          </div>
+
+          {/* Highlighted Combat Power Motto Directly Beneath the Login Panel */}
+          <div className="text-center space-y-2.5 pt-1">
+            <div aria-hidden="true" className="w-10 h-[2px] bg-[#8AA368]/85 mx-auto" />
+            <p className="font-display text-2xl sm:text-[28px] font-bold tracking-[0.06em] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
+              Viatura é Poder de Combate.
+            </p>
           </div>
         </div>
       </main>
 
-      <footer className="px-6 py-4 border-t border-white/[0.06] text-xs text-[#6F7882] flex flex-wrap items-center justify-between gap-2">
-        <span>SIGA-PMT · Pelotão de Manutenção e Transporte</span>
-        <span>Uso interno do batalhão · Acesso restrito e auditado</span>
+      {/* Minimalist Footer */}
+      <footer className="relative z-10 px-6 sm:px-10 py-4 border-t border-white/[0.08] text-xs text-[#8D96A0]/80 flex flex-wrap items-center justify-between gap-2">
+        <span>PMT · Pelotão de Manutenção e Transporte</span>
+        <span>Acesso restrito</span>
       </footer>
 
       {showIOSModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <div className="w-full max-w-sm rounded-xl border border-white/10 bg-[#15191E] p-6 space-y-4">
-            <div className="flex items-center gap-2.5 text-[#F3F5F7]">
-              <Smartphone className="w-5 h-5 text-[#8EA872]" />
-              <h3 className="font-display font-semibold text-base">Instalar no iPhone / iPad</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+          <div className="w-full max-w-sm rounded-sm border border-white/15 bg-[#0C0E11] p-6 space-y-4">
+            <div className="flex items-center gap-2.5 text-white">
+              <Smartphone className="w-5 h-5 text-[#95AF70]" />
+              <h3 className="font-display font-bold text-xl tracking-wide">
+                Instalar no iPhone / iPad
+              </h3>
             </div>
-            <p className="text-xs text-[#A9B2BC] leading-relaxed">
+            <p className="text-xs text-[#9BA3AC] leading-relaxed">
               1. Toque no botão <strong className="text-white">Compartilhar</strong> na barra do
               Safari.
               <br />
@@ -453,7 +363,7 @@ export const LoginScreen: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowIOSModal(false)}
-              className="w-full py-2.5 rounded-lg bg-[#232931] text-xs font-medium text-[#ECEFF2] hover:bg-[#2C343E]"
+              className="w-full py-2.5 rounded-sm bg-white/10 text-xs font-medium text-white hover:bg-white/15 cursor-pointer"
             >
               Entendido
             </button>

@@ -195,7 +195,7 @@ export const ReportsPage: React.FC = () => {
     );
     XLSX.utils.book_append_sheet(wb, wsLogs, 'Servicos Executados');
 
-    XLSX.writeFile(wb, `SIGA-PMT-Relatorio-${new Date().toISOString().slice(0, 10)}.xlsx`);
+    XLSX.writeFile(wb, `PMT-Relatorio-${new Date().toISOString().slice(0, 10)}.xlsx`);
   };
 
   const exportPdf = () => {
@@ -203,7 +203,7 @@ export const ReportsPage: React.FC = () => {
     const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
 
     doc.setFontSize(14);
-    doc.text('SIGA-PMT — Relatório Operacional da Frota', 40, 42);
+    doc.text('PMT — Relatório Operacional da Frota', 40, 42);
     doc.setFontSize(9);
     doc.setTextColor(100);
     doc.text(
@@ -272,14 +272,14 @@ export const ReportsPage: React.FC = () => {
       });
     }
 
-    doc.save(`SIGA-PMT-Relatorio-${new Date().toISOString().slice(0, 10)}.pdf`);
+    doc.save(`PMT-Relatorio-${new Date().toISOString().slice(0, 10)}.pdf`);
   };
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="font-display text-2xl font-semibold text-[#F3F5F7]">
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
             Relatórios e Auditoria
           </h1>
           <p className="text-xs text-[#8D96A0]">
@@ -292,7 +292,7 @@ export const ReportsPage: React.FC = () => {
             type="button"
             disabled={!report}
             onClick={exportPdf}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#4A5D36] hover:bg-[#576D40] disabled:opacity-40 text-xs font-medium text-white cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-[#5B7042] hover:bg-[#6A824E] disabled:opacity-40 text-xs font-medium text-white cursor-pointer"
           >
             <FileText className="w-3.5 h-3.5" />
             Exportar PDF
@@ -301,9 +301,9 @@ export const ReportsPage: React.FC = () => {
             type="button"
             disabled={!report}
             onClick={exportExcel}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-white/10 bg-[#15191E] hover:bg-[#1C222A] disabled:opacity-40 text-xs font-medium text-[#ECEFF2] cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm border border-white/10 bg-[#0C0E11] hover:bg-[#1C222A] disabled:opacity-40 text-xs font-medium text-[#ECEFF2] cursor-pointer"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-[#8EA872]" />
+            <FileSpreadsheet className="w-3.5 h-3.5 text-[#95AF70]" />
             Exportar Excel (.xlsx)
           </button>
         </div>
@@ -314,7 +314,7 @@ export const ReportsPage: React.FC = () => {
         <select
           value={categoryId}
           onChange={(e) => setCategoryId(e.target.value)}
-          className="h-10 px-3 rounded-lg border border-white/[0.08] bg-[#14181D] text-xs text-[#ECEFF2]"
+          className="h-10 px-3 rounded-sm border border-white/[0.08] bg-[#0B0D10] text-xs text-[#ECEFF2]"
         >
           <option value="">Todas categorias</option>
           {categories.map((c) => (
@@ -326,7 +326,7 @@ export const ReportsPage: React.FC = () => {
         <select
           value={vehicleId}
           onChange={(e) => setVehicleId(e.target.value)}
-          className="h-10 px-3 rounded-lg border border-white/[0.08] bg-[#14181D] text-xs text-[#ECEFF2]"
+          className="h-10 px-3 rounded-sm border border-white/[0.08] bg-[#0B0D10] text-xs text-[#ECEFF2]"
         >
           <option value="">Todas viaturas</option>
           {vehicles.map((v) => (
@@ -338,7 +338,7 @@ export const ReportsPage: React.FC = () => {
         <select
           value={status}
           onChange={(e) => setStatus(e.target.value)}
-          className="h-10 px-3 rounded-lg border border-white/[0.08] bg-[#14181D] text-xs text-[#ECEFF2]"
+          className="h-10 px-3 rounded-sm border border-white/[0.08] bg-[#0B0D10] text-xs text-[#ECEFF2]"
         >
           <option value="">Todas situações</option>
           {statuses.map((s) => (
@@ -350,7 +350,7 @@ export const ReportsPage: React.FC = () => {
         <select
           value={responsibleId}
           onChange={(e) => setResponsibleId(e.target.value)}
-          className="h-10 px-3 rounded-lg border border-white/[0.08] bg-[#14181D] text-xs text-[#ECEFF2]"
+          className="h-10 px-3 rounded-sm border border-white/[0.08] bg-[#0B0D10] text-xs text-[#ECEFF2]"
         >
           <option value="">Todos padrinhos</option>
           {usersList.map((u) => (
@@ -364,18 +364,18 @@ export const ReportsPage: React.FC = () => {
           type="date"
           value={from}
           onChange={(e) => setFrom(e.target.value)}
-          className="h-10 px-3 rounded-lg border border-white/[0.08] bg-[#14181D] text-xs font-mono-num text-[#ECEFF2]"
+          className="h-10 px-3 rounded-sm border border-white/[0.08] bg-[#0B0D10] text-xs font-mono-num text-[#ECEFF2]"
         />
         <input
           type="date"
           value={to}
           onChange={(e) => setTo(e.target.value)}
-          className="h-10 px-3 rounded-lg border border-white/[0.08] bg-[#14181D] text-xs font-mono-num text-[#ECEFF2]"
+          className="h-10 px-3 rounded-sm border border-white/[0.08] bg-[#0B0D10] text-xs font-mono-num text-[#ECEFF2]"
         />
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-500/25 bg-red-950/20 px-4 py-3 text-xs text-red-200">
+        <div className="rounded-sm border border-red-500/25 bg-red-950/20 px-4 py-3 text-xs text-red-200">
           {error}
         </div>
       )}
@@ -394,8 +394,8 @@ export const ReportsPage: React.FC = () => {
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
-            className={`px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
-              tab === t.id ? 'bg-[#4A5D36] text-white' : 'text-[#9BA3AC] hover:text-white'
+            className={`px-3.5 py-2 rounded-sm text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
+              tab === t.id ? 'bg-[#5B7042] text-white' : 'text-[#9BA3AC] hover:text-white'
             }`}
           >
             {t.label}
@@ -403,13 +403,13 @@ export const ReportsPage: React.FC = () => {
         ))}
       </div>
 
-      <div className="rounded-xl border border-white/[0.07] bg-[#14181D] overflow-x-auto">
+      <div className="rounded-sm border border-white/[0.07] bg-[#0B0D10] overflow-x-auto">
         {loading ? (
           <div className="p-6 text-xs text-[#8D96A0]">Consolidando dados do banco...</div>
         ) : tab === 'vehicles' ? (
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-white/[0.07] bg-[#101418] text-[#8D96A0]">
+              <tr className="border-b border-white/[0.07] bg-[#090B0D] text-[#8D96A0]">
                 <th className="py-3 px-4">Prefixo</th>
                 <th className="py-3 px-4">Categoria</th>
                 <th className="py-3 px-4">Marca / Modelo</th>
@@ -442,7 +442,7 @@ export const ReportsPage: React.FC = () => {
         ) : tab === 'fuel' ? (
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-white/[0.07] bg-[#101418] text-[#8D96A0]">
+              <tr className="border-b border-white/[0.07] bg-[#090B0D] text-[#8D96A0]">
                 <th className="py-3 px-4">Data</th>
                 <th className="py-3 px-4">Viatura</th>
                 <th className="py-3 px-4 text-right">Km</th>
@@ -479,7 +479,7 @@ export const ReportsPage: React.FC = () => {
         ) : tab === 'maintenance' ? (
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-white/[0.07] bg-[#101418] text-[#8D96A0]">
+              <tr className="border-b border-white/[0.07] bg-[#090B0D] text-[#8D96A0]">
                 <th className="py-3 px-4">Viatura / Cat.</th>
                 <th className="py-3 px-4">Plano</th>
                 <th className="py-3 px-4">Próx. Data</th>
@@ -510,7 +510,7 @@ export const ReportsPage: React.FC = () => {
         ) : (
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-white/[0.07] bg-[#101418] text-[#8D96A0]">
+              <tr className="border-b border-white/[0.07] bg-[#090B0D] text-[#8D96A0]">
                 <th className="py-3 px-4">Data / Hora</th>
                 <th className="py-3 px-4">Responsável</th>
                 <th className="py-3 px-4">Entidade</th>

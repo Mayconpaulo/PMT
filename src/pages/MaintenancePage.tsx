@@ -193,7 +193,7 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="font-display text-2xl font-semibold text-[#F3F5F7]">
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
             Manutenção Preventiva
           </h1>
           <p className="text-xs text-[#8D96A0]">
@@ -205,7 +205,7 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
           <button
             type="button"
             onClick={() => setPlanOpen(true)}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#4A5D36] hover:bg-[#576D40] text-xs font-medium text-white cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-sm bg-[#5B7042] hover:bg-[#6A824E] text-xs font-medium text-white cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Novo plano preventivo
@@ -218,7 +218,7 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
         <button
           type="button"
           onClick={() => setStatusFilter(statusFilter === 'vencida' ? '' : 'vencida')}
-          className="text-left rounded-xl border border-white/[0.07] bg-[#14181D] hover:bg-[#191E24] p-4 cursor-pointer"
+          className="text-left rounded-sm border border-white/[0.07] bg-[#0B0D10] hover:bg-[#111418] p-4 cursor-pointer"
         >
           <div className="font-mono-num text-2xl font-semibold text-red-400">{overdueCount}</div>
           <div className="text-xs text-[#9BA3AC] mt-1">Manutenções vencidas</div>
@@ -228,7 +228,7 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
           onClick={() =>
             setStatusFilter(statusFilter === 'proxima_vencimento' ? '' : 'proxima_vencimento')
           }
-          className="text-left rounded-xl border border-white/[0.07] bg-[#14181D] hover:bg-[#191E24] p-4 cursor-pointer"
+          className="text-left rounded-sm border border-white/[0.07] bg-[#0B0D10] hover:bg-[#111418] p-4 cursor-pointer"
         >
           <div className="font-mono-num text-2xl font-semibold text-amber-400">
             {dueSoonCount}
@@ -242,7 +242,7 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
               statusFilter === 'aguardando_aprovacao' ? '' : 'aguardando_aprovacao'
             )
           }
-          className="text-left rounded-xl border border-white/[0.07] bg-[#14181D] hover:bg-[#191E24] p-4 cursor-pointer"
+          className="text-left rounded-sm border border-white/[0.07] bg-[#0B0D10] hover:bg-[#111418] p-4 cursor-pointer"
         >
           <div className="font-mono-num text-2xl font-semibold text-amber-300">
             {pendingApprovalCount}
@@ -252,12 +252,12 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
       </div>
 
       {feedback && (
-        <div className="rounded-xl border border-[#5D7445]/40 bg-[#4A5D36]/15 px-4 py-3 text-xs text-[#D6E5C5]">
+        <div className="rounded-sm border border-[#7E965C]/40 bg-[#5B7042]/15 px-4 py-3 text-xs text-[#D6E5C5]">
           {feedback}
         </div>
       )}
       {error && (
-        <div className="rounded-xl border border-red-500/25 bg-red-950/20 px-4 py-3 text-xs text-red-200">
+        <div className="rounded-sm border border-red-500/25 bg-red-950/20 px-4 py-3 text-xs text-red-200">
           {error}
         </div>
       )}
@@ -268,8 +268,8 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
           <button
             type="button"
             onClick={() => setTab('plans')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-medium cursor-pointer ${
-              tab === 'plans' ? 'bg-[#4A5D36] text-white' : 'text-[#9BA3AC] hover:text-white'
+            className={`px-3.5 py-2 rounded-sm text-xs font-medium cursor-pointer ${
+              tab === 'plans' ? 'bg-[#5B7042] text-white' : 'text-[#9BA3AC] hover:text-white'
             }`}
           >
             Planos configurados ({plans.length})
@@ -277,8 +277,8 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
           <button
             type="button"
             onClick={() => setTab('history')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-medium cursor-pointer ${
-              tab === 'history' ? 'bg-[#4A5D36] text-white' : 'text-[#9BA3AC] hover:text-white'
+            className={`px-3.5 py-2 rounded-sm text-xs font-medium cursor-pointer ${
+              tab === 'history' ? 'bg-[#5B7042] text-white' : 'text-[#9BA3AC] hover:text-white'
             }`}
           >
             Histórico de execuções ({logs.length})
@@ -289,7 +289,7 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
           <button
             type="button"
             onClick={() => setStatusFilter('')}
-            className="text-xs text-[#A5C088] hover:underline cursor-pointer"
+            className="text-xs text-[#A2BC7C] hover:underline cursor-pointer"
           >
             Limpar filtro
           </button>
@@ -297,7 +297,7 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
       </div>
 
       {tab === 'plans' ? (
-        <div className="rounded-xl border border-white/[0.07] bg-[#14181D] overflow-hidden">
+        <div className="rounded-sm border border-white/[0.07] bg-[#0B0D10] overflow-hidden">
           {loading ? (
             <div className="p-6 text-xs text-[#8D96A0]">Carregando planos preventivos...</div>
           ) : filteredPlans.length === 0 ? (
@@ -324,7 +324,7 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
                           <button
                             type="button"
                             onClick={() => onOpenVehicle(p.vehicleId!)}
-                            className="font-mono-num text-xs font-medium text-[#A5C088] hover:underline cursor-pointer"
+                            className="font-mono-num text-xs font-medium text-[#A2BC7C] hover:underline cursor-pointer"
                           >
                             {p.vehiclePrefix}
                           </button>
@@ -376,9 +376,9 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
                           const veh = vehicles.find((v) => v.id === targetVehId);
                           setExecKm(veh ? String(veh.currentKm) : '0');
                         }}
-                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg border border-white/10 bg-[#1B2027] hover:bg-[#232A33] text-xs font-medium text-[#ECEFF2] whitespace-nowrap shrink-0 cursor-pointer"
+                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-sm border border-white/10 bg-[#121519] hover:bg-[#191D23] text-xs font-medium text-[#ECEFF2] whitespace-nowrap shrink-0 cursor-pointer"
                       >
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#8EA872]" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#95AF70]" />
                         Registrar execução
                       </button>
                     )}
@@ -389,7 +389,7 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
           )}
         </div>
       ) : (
-        <div className="rounded-xl border border-white/[0.07] bg-[#14181D] overflow-hidden">
+        <div className="rounded-sm border border-white/[0.07] bg-[#0B0D10] overflow-hidden">
           {logs.length === 0 ? (
             <div className="p-8 text-center text-xs text-[#8D96A0]">
               Nenhuma execução confirmada registrada ainda.
@@ -403,7 +403,7 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
                       <button
                         type="button"
                         onClick={() => onOpenVehicle(l.vehicleId)}
-                        className="font-mono-num font-semibold text-sm text-[#F3F5F7] hover:text-[#A5C088] cursor-pointer"
+                        className="font-mono-num font-semibold text-sm text-[#F3F5F7] hover:text-[#A2BC7C] cursor-pointer"
                       >
                         {l.vehiclePrefix}
                       </button>
@@ -430,7 +430,7 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
       {/* Create Plan Modal */}
       {planOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 overflow-y-auto">
-          <div className="w-full max-w-xl rounded-xl border border-white/10 bg-[#14181D] overflow-hidden">
+          <div className="w-full max-w-xl rounded-sm border border-white/10 bg-[#0B0D10] overflow-hidden">
             <div className="px-6 py-4 border-b border-white/[0.07] flex items-center justify-between">
               <h2 className="font-display text-base font-semibold text-[#F3F5F7]">
                 Configurar Plano Preventivo
@@ -447,7 +447,7 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
                     required
                     value={pName}
                     onChange={(e) => setPName(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                   />
                 </div>
                 <div>
@@ -455,7 +455,7 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
                   <select
                     value={pScope}
                     onChange={(e) => setPScope(e.target.value as 'vehicle' | 'category')}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                   >
                     <option value="vehicle">Viatura específica</option>
                     <option value="category">Categoria inteira</option>
@@ -474,7 +474,7 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
                         const v = vehicles.find((x) => x.id === Number(e.target.value));
                         if (v) setPLastKm(String(v.currentKm));
                       }}
-                      className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                      className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                     >
                       {vehicles.map((v) => (
                         <option key={v.id} value={v.id}>
@@ -487,7 +487,7 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
                       required
                       value={pCategoryId}
                       onChange={(e) => setPCategoryId(e.target.value)}
-                      className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                      className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                     >
                       {categories.map((c) => (
                         <option key={c.id} value={c.id}>
@@ -507,7 +507,7 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
                     value={pMonths}
                     onChange={(e) => setPMonths(e.target.value)}
                     placeholder="Ex.: 3"
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm font-mono-num text-white"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm font-mono-num text-white"
                   />
                 </div>
                 <div>
@@ -520,7 +520,7 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
                     value={pKmInterval}
                     onChange={(e) => setPKmInterval(e.target.value)}
                     placeholder="Ex.: 5000"
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm font-mono-num text-white"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm font-mono-num text-white"
                   />
                 </div>
                 <div>
@@ -531,7 +531,7 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
                     type="date"
                     value={pLastDate}
                     onChange={(e) => setPLastDate(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm font-mono-num text-white"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm font-mono-num text-white"
                   />
                 </div>
                 <div>
@@ -543,7 +543,7 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
                     min={0}
                     value={pLastKm}
                     onChange={(e) => setPLastKm(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm font-mono-num text-white"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm font-mono-num text-white"
                   />
                 </div>
                 <div>
@@ -555,7 +555,7 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
                     min={1}
                     value={pLeadDays}
                     onChange={(e) => setPLeadDays(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm font-mono-num text-white"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm font-mono-num text-white"
                   />
                 </div>
                 <div>
@@ -563,7 +563,7 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
                   <select
                     value={pRespId}
                     onChange={(e) => setPRespId(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                   >
                     <option value="">Definir depois</option>
                     {usersList.map((u) => (
@@ -581,21 +581,21 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
                   value={pDesc}
                   onChange={(e) => setPDesc(e.target.value)}
                   placeholder="Detalhes técnicos do serviço preventivo..."
-                  className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                  className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                 />
               </div>
               <div className="pt-2 flex justify-end gap-2.5 border-t border-white/[0.07]">
                 <button
                   type="button"
                   onClick={() => setPlanOpen(false)}
-                  className="px-4 py-2 rounded-lg border border-white/10 text-xs text-[#B6BEC7]"
+                  className="px-4 py-2 rounded-sm border border-white/10 text-xs text-[#B6BEC7]"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={savingPlan}
-                  className="px-5 py-2 rounded-lg bg-[#4A5D36] hover:bg-[#576D40] text-xs font-medium text-white cursor-pointer"
+                  className="px-5 py-2 rounded-sm bg-[#5B7042] hover:bg-[#6A824E] text-xs font-medium text-white cursor-pointer"
                 >
                   {savingPlan ? 'Salvando...' : 'Salvar plano'}
                 </button>
@@ -608,7 +608,7 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
       {/* Execute Plan Modal */}
       {execPlan && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-          <div className="w-full max-w-md rounded-xl border border-white/10 bg-[#14181D] overflow-hidden">
+          <div className="w-full max-w-md rounded-sm border border-white/10 bg-[#0B0D10] overflow-hidden">
             <div className="px-6 py-4 border-b border-white/[0.07] flex items-center justify-between">
               <h2 className="font-display text-base font-semibold text-[#F3F5F7]">
                 Registrar Execução — {execPlan.name}
@@ -625,7 +625,7 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
                     required
                     value={execVehicleId}
                     onChange={(e) => setExecVehicleId(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                   >
                     {vehicles.map((v) => (
                       <option key={v.id} value={v.id}>
@@ -643,7 +643,7 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
                     required
                     value={execDate}
                     onChange={(e) => setExecDate(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm font-mono-num text-white"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm font-mono-num text-white"
                   />
                 </div>
                 <div>
@@ -654,7 +654,7 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
                     min={0}
                     value={execKm}
                     onChange={(e) => setExecKm(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm font-mono-num text-white"
+                    className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm font-mono-num text-white"
                   />
                 </div>
               </div>
@@ -666,7 +666,7 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
                   min={0}
                   value={execCost}
                   onChange={(e) => setExecCost(e.target.value)}
-                  className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm font-mono-num text-white"
+                  className="w-full h-10 px-3 rounded-sm border border-white/10 bg-[#070809] text-sm font-mono-num text-white"
                 />
               </div>
               <div>
@@ -679,12 +679,12 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
                   rows={3}
                   value={execNotes}
                   onChange={(e) => setExecNotes(e.target.value)}
-                  className="w-full p-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                  className="w-full p-3 rounded-sm border border-white/10 bg-[#070809] text-sm text-white"
                 />
               </div>
               <div>
-                <label className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-white/10 bg-[#0F1317] text-xs text-[#C8D0D8] cursor-pointer">
-                  <Upload className="w-3.5 h-3.5 text-[#8EA872]" />
+                <label className="inline-flex items-center gap-2 px-3 py-2 rounded-sm border border-white/10 bg-[#070809] text-xs text-[#C8D0D8] cursor-pointer">
+                  <Upload className="w-3.5 h-3.5 text-[#95AF70]" />
                   {execAttachment ? 'Comprovante anexado' : 'Anexar foto ou OS (opcional)'}
                   <input
                     type="file"
@@ -703,14 +703,14 @@ export const MaintenancePage: React.FC<{ onOpenVehicle: (id: number) => void }> 
                 <button
                   type="button"
                   onClick={() => setExecPlan(null)}
-                  className="px-4 py-2 rounded-lg border border-white/10 text-xs text-[#B6BEC7]"
+                  className="px-4 py-2 rounded-sm border border-white/10 text-xs text-[#B6BEC7]"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={savingExec}
-                  className="px-5 py-2 rounded-lg bg-[#4A5D36] hover:bg-[#576D40] text-xs font-medium text-white cursor-pointer"
+                  className="px-5 py-2 rounded-sm bg-[#5B7042] hover:bg-[#6A824E] text-xs font-medium text-white cursor-pointer"
                 >
                   {savingExec ? 'Registrando...' : 'Confirmar registro'}
                 </button>
