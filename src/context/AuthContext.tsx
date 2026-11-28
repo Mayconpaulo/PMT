@@ -125,7 +125,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
       const json = await res.json().catch(() => null);
       if (!res.ok) {
-        throw new Error(json?.error || 'Não foi possível verificar o usuário.');
+        if (res.status === 404 && !json?.error) {
+          throw new Error(
+            'Servidor backend (/api) não encontrado neste domínio. Publique o backend junto ou acesse pelo link do Cloud Run.'
+          );
+        }
+        throw new Error(json?.error || `Não foi possível verificar o usuário (HTTP ${res.status}).`);
       }
       return json as CheckUserResult;
     } catch (err: unknown) {
@@ -146,7 +151,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
       const json = await res.json().catch(() => null);
       if (!res.ok) {
-        throw new Error(json?.error || 'Não foi possível definir a senha.');
+        throw new Error(json?.error || `Não foi possível definir a senha (HTTP ${res.status}).`);
       }
       setNativeAuthToken(json.token);
       setProfile(json.user);
@@ -171,7 +176,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
       const json = await res.json().catch(() => null);
       if (!res.ok) {
-        throw new Error(json?.error || 'Usuário ou senha inválidos.');
+        throw new Error(json?.error || `Usuário ou senha inválidos (HTTP ${res.status}).`);
       }
       if (json?.needsPasswordSetup) {
         return {

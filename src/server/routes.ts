@@ -2,10 +2,11 @@ import express, { Response } from 'express';
 import multer from 'multer';
 import crypto from 'crypto';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { z } from 'zod';
 import { and, desc, eq, gte, ilike, inArray, lte, or, sql } from 'drizzle-orm';
-import { db } from '../db/index.ts';
+import { db, isDatabaseConfigured } from '../db/index.ts';
 import {
   auditLogs,
   changeRequests,
@@ -59,9 +60,17 @@ import {
 
 export const apiRouter = express.Router();
 
-// Secure file uploads storage with strict path confinement
-const uploadsRoot = path.resolve(process.cwd(), 'uploads');
-fs.mkdirSync(uploadsRoot, { recursive: true });
+// Secure file uploads storage with strict path confinement (serverless-safe fallback to tmpdir)
+const preferredUploadsRoot = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'siga-pmt-uploads')
+  : path.resolve(process.cwd(), 'uploads');
+let uploadsRoot = preferredUploadsRoot;
+try {
+  fs.mkdirSync(uploadsRoot, { recursive: true });
+} catch {
+  uploadsRoot = path.join(os.tmpdir(), 'siga-pmt-uploads');
+  fs.mkdirSync(uploadsRoot, { recursive: true });
+}
 
 // Only allow app-hosted relative asset/file paths (prevents javascript: or SSRF/open URL injection)
 const safeAssetPathSchema = z
@@ -115,6 +124,17 @@ apiRouter.get('/push/vapid-key', (_req, res) => {
     configured: isPushConfigured,
     publicKey: getVapidPublicKey(),
   });
+});
+
+// Clear diagnostic when deployed externally (e.g. Vercel) without PostgreSQL env vars configured
+apiRouter.use((req, res, next) => {
+  if (!isDatabaseConfigured && !req.path.startsWith('/files/')) {
+    return res.status(503).json({
+      error:
+        'Banco de dados PostgreSQL não configurado neste domínio. Configure DATABASE_URL na Vercel ou acesse o sistema pela publicação do Cloud Run.',
+    });
+  }
+  next();
 });
 
 // Protected file download with token verification (supports Authorization header or ?token= for <img>/<gltf>)
