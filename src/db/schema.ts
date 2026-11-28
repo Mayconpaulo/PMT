@@ -18,7 +18,9 @@ import type {
 export const users = pgTable('users', {
   id: serial('id').primaryKey(),
   uid: text('uid').unique(),
+  username: text('username'),
   email: text('email').notNull().unique(),
+  passwordHash: text('password_hash'),
   fullName: text('full_name').notNull(),
   warName: text('war_name'),
   rank: text('rank'),

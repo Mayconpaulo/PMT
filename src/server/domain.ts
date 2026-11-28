@@ -17,7 +17,11 @@ import {
   vehicles,
 } from '../db/schema.ts';
 import type { DbUser } from '../middleware/auth.ts';
-import type { MaintenancePlanView } from '../types/fleet.ts';
+import {
+  DEFAULT_NOTIFICATION_PREFS,
+  DEFAULT_PERMISSIONS_BY_ROLE,
+  type MaintenancePlanView,
+} from '../types/fleet.ts';
 
 // Configure Web Push only if VAPID keys are explicitly provided in environment
 const vapidPublicKey = process.env.VAPID_PUBLIC_KEY?.trim() || '';
@@ -418,6 +422,30 @@ export async function ensureSystemDefaults() {
             isActive: true,
           },
         ])
+        .onConflictDoNothing();
+    }
+
+    const existingChefe = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.role, 'chefe'))
+      .limit(1);
+
+    if (existingChefe.length === 0) {
+      await db
+        .insert(users)
+        .values({
+          username: 'chefe',
+          email: 'chefe@pmt.local',
+          passwordHash: null,
+          fullName: 'Chefe do PMT',
+          warName: 'Chefe',
+          rank: 'Chefe PMT',
+          role: 'chefe',
+          isActive: true,
+          permissions: DEFAULT_PERMISSIONS_BY_ROLE.chefe,
+          notificationPrefs: DEFAULT_NOTIFICATION_PREFS,
+        })
         .onConflictDoNothing();
     }
 

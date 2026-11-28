@@ -1,12 +1,139 @@
-import React from 'react';
-import { Shield, Download, Smartphone, CheckCircle2 } from 'lucide-react';
+import React, { useState } from 'react';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Download,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Lock,
+  Shield,
+  Smartphone,
+  User,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 
+type LoginStep = 'identify' | 'set_password' | 'password';
+
 export const LoginScreen: React.FC = () => {
-  const { signInWithGoogle, authError } = useAuth();
+  const {
+    checkUserAccess,
+    setInitialPassword,
+    signInWithPassword,
+    authError,
+    clearAuthError,
+  } = useAuth();
   const { isInstallable, isIOS, install } = usePWAInstall();
-  const [showIOSModal, setShowIOSModal] = React.useState(false);
+
+  const [step, setStep] = useState<LoginStep>('identify');
+  const [showIOSModal, setShowIOSModal] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [localError, setLocalError] = useState<string | null>(null);
+
+  const [identifier, setIdentifier] = useState('');
+  const [resolvedUsername, setResolvedUsername] = useState('');
+  const [resolvedName, setResolvedName] = useState('');
+
+  // Existing password step
+  const [password, setPassword] = useState('');
+
+  // First-access password definition step
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+
+  const displayError = localError || authError;
+
+  const resetToIdentify = () => {
+    setStep('identify');
+    setPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setShowPassword(false);
+    setLocalError(null);
+    clearAuthError();
+  };
+
+  const handleCheckUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLocalError(null);
+    clearAuthError();
+    const trimmed = identifier.trim();
+    if (!trimmed) {
+      setLocalError('Informe seu nome de usuário.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const result = await checkUserAccess(trimmed);
+      setResolvedUsername(result.username || trimmed.toLowerCase());
+      setResolvedName(result.displayName || '');
+      setShowPassword(false);
+      if (result.nextStep === 'set_password') {
+        setNewPassword('');
+        setConfirmPassword('');
+        setStep('set_password');
+      } else {
+        setPassword('');
+        setStep('password');
+      }
+    } catch {
+      // Error surfaced via authError
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleSetInitialPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLocalError(null);
+    clearAuthError();
+
+    if (newPassword.length < 6) {
+      setLocalError('A senha deve conter no mínimo 6 caracteres.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setLocalError('A confirmação de senha não confere.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await setInitialPassword(resolvedUsername || identifier.trim(), newPassword);
+    } catch {
+      // Error surfaced via authError
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handlePasswordLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLocalError(null);
+    clearAuthError();
+
+    if (!password) {
+      setLocalError('Digite sua senha para continuar.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await signInWithPassword(resolvedUsername || identifier.trim(), password);
+      if (res.needsPasswordSetup) {
+        setResolvedUsername(res.username || identifier.trim().toLowerCase());
+        setResolvedName(res.displayName || '');
+        setStep('set_password');
+      }
+    } catch {
+      // Error surfaced via authError
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[#0E1114] text-[#ECEFF2] flex flex-col justify-between">
@@ -24,7 +151,7 @@ export const LoginScreen: React.FC = () => {
           <button
             type="button"
             onClick={() => (isInstallable ? install() : setShowIOSModal(true))}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-white/10 bg-[#15191E] text-xs font-medium text-[#DDE2E7] hover:bg-[#1C2228] transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-white/10 bg-[#15191E] text-xs font-medium text-[#DDE2E7] hover:bg-[#1C2228] transition-colors whitespace-nowrap cursor-pointer"
           >
             <Download className="w-3.5 h-3.5 text-[#8EA872]" />
             Instalar aplicativo
@@ -32,9 +159,9 @@ export const LoginScreen: React.FC = () => {
         )}
       </header>
 
-      <main className="flex-1 flex items-center justify-center px-6 py-12">
+      <main className="flex-1 flex items-center justify-center px-6 py-10">
         <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-7 space-y-6">
+          <div className="lg:col-span-6 space-y-6">
             <p className="text-xs font-medium text-[#8EA872] tracking-wide">
               Pelotão de Manutenção e Transporte
             </p>
@@ -67,43 +194,238 @@ export const LoginScreen: React.FC = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-5">
-            <div className="rounded-xl border border-white/[0.08] bg-[#14181D] p-7 space-y-6">
-              <div className="space-y-1.5">
-                <h2 className="font-display text-lg font-semibold text-[#F3F5F7]">
-                  Acesso autenticado
-                </h2>
-                <p className="text-xs text-[#9BA3AC] leading-relaxed">
-                  Entre com sua conta Google institucional ou pessoal autorizada pelo Chefe da
-                  Garagem.
-                </p>
-              </div>
+          <div className="lg:col-span-6">
+            <div className="rounded-xl border border-white/[0.08] bg-[#14181D] p-6 sm:p-7 space-y-5">
+              {step === 'identify' && (
+                <form onSubmit={handleCheckUser} className="space-y-4">
+                  <div className="space-y-1">
+                    <h2 className="font-display text-lg font-semibold text-[#F3F5F7]">
+                      Acesso ao sistema
+                    </h2>
+                    <p className="text-xs text-[#9BA3AC] leading-relaxed">
+                      Informe seu nome de usuário para continuar. No primeiro acesso, você escolherá
+                      sua senha na tela seguinte.
+                    </p>
+                  </div>
 
-              {authError && (
-                <div className="rounded-lg border border-red-500/30 bg-red-950/30 px-3.5 py-2.5 text-xs text-red-200">
-                  {authError}
-                </div>
+                  {displayError && (
+                    <div className="rounded-lg border border-red-500/30 bg-red-950/30 px-3.5 py-2.5 text-xs text-red-200">
+                      {displayError}
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="block text-xs text-[#B6BEC7] mb-1.5">Usuário</label>
+                    <div className="relative">
+                      <User className="w-4 h-4 text-[#6F7882] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="text"
+                        required
+                        autoFocus
+                        autoComplete="username"
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        value={identifier}
+                        onChange={(e) => setIdentifier(e.target.value)}
+                        placeholder="chefe"
+                        className="w-full h-11 pl-10 pr-3.5 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white placeholder:text-[#5B646E] focus:outline-none focus:border-[#6B8250]"
+                      />
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="w-full min-h-[46px] px-4 py-2.5 rounded-lg bg-[#4A5D36] hover:bg-[#576D40] disabled:opacity-60 text-white font-medium text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <Lock className="w-4 h-4" />
+                    {submitting ? 'Verificando...' : 'Entrar'}
+                  </button>
+
+                  <div className="pt-3 border-t border-white/[0.07]">
+                    <p className="text-[11px] text-[#7E8791] leading-relaxed">
+                      Primeiro acesso do Chefe do PMT: digite{' '}
+                      <span className="font-mono-num text-[#B8CC9F]">chefe</span> e clique em{' '}
+                      <strong className="text-[#C8D0D8] font-medium">Entrar</strong> para definir
+                      sua senha. Novos usuários podem ser cadastrados depois em Administração →
+                      Usuários.
+                    </p>
+                  </div>
+                </form>
               )}
 
-              <button
-                type="button"
-                onClick={signInWithGoogle}
-                className="w-full min-h-[46px] px-4 py-2.5 rounded-lg bg-[#4A5D36] hover:bg-[#576D40] text-white font-medium text-sm transition-colors flex items-center justify-center gap-3 cursor-pointer"
-              >
-                <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    fill="currentColor"
-                    d="M21.35 11.1h-9.18v2.92h5.27c-.23 1.48-1.71 4.35-5.27 4.35-3.17 0-5.76-2.63-5.76-5.87s2.59-5.87 5.76-5.87c1.81 0 3.02.77 3.71 1.43l2.53-2.44C16.79 4.1 14.69 3.2 12.17 3.2 7.21 3.2 3.2 7.21 3.2 12.5s4.01 9.3 8.97 9.3c5.18 0 8.61-3.64 8.61-8.77 0-.59-.07-1.04-.15-1.93z"
-                  />
-                </svg>
-                Entrar com Google
-              </button>
+              {step === 'set_password' && (
+                <form onSubmit={handleSetInitialPassword} className="space-y-4">
+                  <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.07]">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="w-7 h-7 rounded-md bg-[#1C2418] border border-[#4D5D3B]/60 flex items-center justify-center shrink-0">
+                        <KeyRound className="w-3.5 h-3.5 text-[#9BB67D]" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-xs font-medium text-[#F3F5F7] truncate">
+                          {resolvedName || resolvedUsername}
+                        </div>
+                        <div className="text-[11px] font-mono-num text-[#8EA872] truncate">
+                          @{resolvedUsername}
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={resetToIdentify}
+                      className="inline-flex items-center gap-1 text-xs text-[#9BA3AC] hover:text-white shrink-0 cursor-pointer"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                      Trocar
+                    </button>
+                  </div>
 
-              <div className="pt-4 border-t border-white/[0.07] text-[11px] text-[#7E8791] leading-relaxed">
-                O primeiro acesso administrativo configura automaticamente o perfil de Chefe da
-                Garagem. Demais militares e padrinhos podem ser pré-cadastrados por e-mail com
-                permissões individuais.
-              </div>
+                  <div className="space-y-1">
+                    <h2 className="font-display text-lg font-semibold text-[#F3F5F7]">
+                      Definir senha de acesso
+                    </h2>
+                    <p className="text-xs text-[#9BA3AC] leading-relaxed">
+                      Primeiro acesso identificado. Escolha uma senha pessoal para proteger o
+                      sistema.
+                    </p>
+                  </div>
+
+                  {displayError && (
+                    <div className="rounded-lg border border-red-500/30 bg-red-950/30 px-3.5 py-2.5 text-xs text-red-200">
+                      {displayError}
+                    </div>
+                  )}
+
+                  <div className="space-y-3">
+                    <div>
+                      <label className="block text-xs text-[#B6BEC7] mb-1.5">Nova senha</label>
+                      <div className="relative">
+                        <input
+                          type={showPassword ? 'text' : 'password'}
+                          required
+                          autoFocus
+                          minLength={6}
+                          autoComplete="new-password"
+                          value={newPassword}
+                          onChange={(e) => setNewPassword(e.target.value)}
+                          placeholder="Mínimo de 6 caracteres"
+                          className="w-full h-11 pl-3.5 pr-10 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white placeholder:text-[#5B646E] focus:outline-none focus:border-[#6B8250]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword((v) => !v)}
+                          aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#7E8791] hover:text-white cursor-pointer"
+                        >
+                          {showPassword ? (
+                            <EyeOff className="w-4 h-4" />
+                          ) : (
+                            <Eye className="w-4 h-4" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs text-[#B6BEC7] mb-1.5">Confirmar senha</label>
+                      <input
+                        type={showPassword ? 'text' : 'password'}
+                        required
+                        minLength={6}
+                        autoComplete="new-password"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        placeholder="Digite a senha novamente"
+                        className="w-full h-11 px-3.5 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white placeholder:text-[#5B646E] focus:outline-none focus:border-[#6B8250]"
+                      />
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="w-full min-h-[46px] px-4 py-2.5 rounded-lg bg-[#4A5D36] hover:bg-[#576D40] disabled:opacity-60 text-white font-medium text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <KeyRound className="w-4 h-4" />
+                    {submitting ? 'Salvando senha...' : 'Salvar senha e entrar'}
+                  </button>
+                </form>
+              )}
+
+              {step === 'password' && (
+                <form onSubmit={handlePasswordLogin} className="space-y-4">
+                  <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.07]">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="w-7 h-7 rounded-md bg-[#1B2027] border border-white/10 flex items-center justify-center shrink-0">
+                        <User className="w-3.5 h-3.5 text-[#8EA872]" />
+                      </div>
+                      <div className="text-xs font-mono-num text-[#DDE2E7] truncate">
+                        @{resolvedUsername}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={resetToIdentify}
+                      className="inline-flex items-center gap-1 text-xs text-[#9BA3AC] hover:text-white shrink-0 cursor-pointer"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                      Trocar usuário
+                    </button>
+                  </div>
+
+                  <div className="space-y-1">
+                    <h2 className="font-display text-lg font-semibold text-[#F3F5F7]">
+                      Informe sua senha
+                    </h2>
+                    <p className="text-xs text-[#9BA3AC] leading-relaxed">
+                      Digite a senha cadastrada para entrar no painel do PMT.
+                    </p>
+                  </div>
+
+                  {displayError && (
+                    <div className="rounded-lg border border-red-500/30 bg-red-950/30 px-3.5 py-2.5 text-xs text-red-200">
+                      {displayError}
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="block text-xs text-[#B6BEC7] mb-1.5">Senha</label>
+                    <div className="relative">
+                      <input
+                        type={showPassword ? 'text' : 'password'}
+                        required
+                        autoFocus
+                        autoComplete="current-password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Digite sua senha"
+                        className="w-full h-11 pl-3.5 pr-10 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white placeholder:text-[#5B646E] focus:outline-none focus:border-[#6B8250]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((v) => !v)}
+                        aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#7E8791] hover:text-white cursor-pointer"
+                      >
+                        {showPassword ? (
+                          <EyeOff className="w-4 h-4" />
+                        ) : (
+                          <Eye className="w-4 h-4" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="w-full min-h-[46px] px-4 py-2.5 rounded-lg bg-[#4A5D36] hover:bg-[#576D40] disabled:opacity-60 text-white font-medium text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <Lock className="w-4 h-4" />
+                    {submitting ? 'Autenticando...' : 'Entrar'}
+                  </button>
+                </form>
+              )}
             </div>
           </div>
         </div>

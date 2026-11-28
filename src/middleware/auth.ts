@@ -1,96 +1,124 @@
+import crypto from 'crypto';
 import { NextFunction, Request, Response } from 'express';
-import { DecodedIdToken } from 'firebase-admin/auth';
-import { count, eq } from 'drizzle-orm';
-import { adminAuth } from '../lib/firebase-admin.ts';
+import { eq } from 'drizzle-orm';
 import { db } from '../db/index.ts';
 import { users } from '../db/schema.ts';
-import {
-  DEFAULT_NOTIFICATION_PREFS,
-  DEFAULT_PERMISSIONS_BY_ROLE,
-  UserPermissions,
-  UserRole,
-} from '../types/fleet.ts';
+import type { UserPermissions } from '../types/fleet.ts';
 
 export type DbUser = typeof users.$inferSelect;
+export type SafeUser = Omit<DbUser, 'passwordHash'> & { hasPassword: boolean };
 
 export interface AuthRequest extends Request {
-  firebaseUser?: DecodedIdToken;
   currentUser?: DbUser;
 }
 
-const INITIAL_OWNER_EMAIL = (
-  process.env.CHEFE_INITIAL_EMAIL || 'mayconpaulo6000@gmail.com'
-).toLowerCase();
+// Server-side HMAC signing key for native login/password Bearer tokens
+// Uses process.env.SESSION_SECRET when configured, with an ephemeral 256-bit in-memory fallback
+const SESSION_SIGNING_KEY =
+  process.env.SESSION_SECRET && process.env.SESSION_SECRET.trim().length >= 16
+    ? process.env.SESSION_SECRET.trim()
+    : crypto.randomBytes(32).toString('hex');
 
-async function resolveOrProvisionUser(decoded: DecodedIdToken): Promise<DbUser> {
-  const email = (decoded.email || `${decoded.uid}@pmt.local`).toLowerCase();
-  const displayName = decoded.name || email.split('@')[0];
+const SESSION_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+const NATIVE_TOKEN_PREFIX = 'pmt1.';
 
-  // 1. Lookup by Firebase UID
-  const byUid = await db
-    .select()
-    .from(users)
-    .where(eq(users.uid, decoded.uid))
-    .limit(1);
-
-  if (byUid.length > 0) {
-    return byUid[0];
-  }
-
-  // 2. Lookup pre-registered user by email (created in advance by Chefe da Garagem)
-  const byEmail = await db
-    .select()
-    .from(users)
-    .where(eq(users.email, email))
-    .limit(1);
-
-  if (byEmail.length > 0) {
-    const [linked] = await db
-      .update(users)
-      .set({
-        uid: decoded.uid,
-        updatedAt: new Date(),
-      })
-      .where(eq(users.id, byEmail[0].id))
-      .returning();
-    return linked;
-  }
-
-  // 3. First user ever or initial owner email becomes Chefe da Garagem
-  const [{ total }] = await db.select({ total: count() }).from(users);
-  const isInitialChefe = total === 0 || email === INITIAL_OWNER_EMAIL;
-  const role: UserRole = isInitialChefe ? 'chefe' : 'padrinho';
-
-  const [created] = await db
-    .insert(users)
-    .values({
-      uid: decoded.uid,
-      email,
-      fullName: displayName,
-      warName: displayName.split(' ')[0],
-      rank: isInitialChefe ? 'Chefe PMT' : null,
-      role,
-      isActive: true,
-      permissions: DEFAULT_PERMISSIONS_BY_ROLE[role],
-      notificationPrefs: DEFAULT_NOTIFICATION_PREFS,
-    })
-    .onConflictDoUpdate({
-      target: users.email,
-      set: {
-        uid: decoded.uid,
-        updatedAt: new Date(),
-      },
-    })
-    .returning();
-
-  return created;
+export function sanitizeUser(user: DbUser): SafeUser {
+  const { passwordHash, ...rest } = user;
+  return {
+    ...rest,
+    hasPassword: Boolean(passwordHash),
+  };
 }
 
-export const requireAuth = async (
-  req: AuthRequest,
-  res: Response,
-  next: NextFunction
-) => {
+export function hashPassword(password: string): string {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `scrypt$${salt}$${derived}`;
+}
+
+export function verifyPassword(password: string, storedHash: string | null | undefined): boolean {
+  if (!storedHash) return false;
+  const parts = storedHash.split('$');
+  if (parts.length !== 3 || parts[0] !== 'scrypt') return false;
+  const [, salt, keyHex] = parts;
+  if (!salt || !keyHex) return false;
+  try {
+    const derived = crypto.scryptSync(password, salt, 64);
+    const expected = Buffer.from(keyHex, 'hex');
+    if (derived.length !== expected.length) return false;
+    return crypto.timingSafeEqual(derived, expected);
+  } catch {
+    return false;
+  }
+}
+
+export function signSessionToken(userId: number): string {
+  const payload = Buffer.from(
+    JSON.stringify({
+      sub: userId,
+      iat: Date.now(),
+      exp: Date.now() + SESSION_TTL_MS,
+    })
+  ).toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', SESSION_SIGNING_KEY)
+    .update(payload)
+    .digest('base64url');
+  return `${NATIVE_TOKEN_PREFIX}${payload}.${sig}`;
+}
+
+export function verifySessionToken(token: string): { userId: number } | null {
+  if (!token.startsWith(NATIVE_TOKEN_PREFIX)) return null;
+  const body = token.slice(NATIVE_TOKEN_PREFIX.length);
+  const dotIdx = body.indexOf('.');
+  if (dotIdx <= 0) return null;
+
+  const payloadB64 = body.slice(0, dotIdx);
+  const sigB64 = body.slice(dotIdx + 1);
+  if (!payloadB64 || !sigB64) return null;
+
+  const expectedSig = crypto
+    .createHmac('sha256', SESSION_SIGNING_KEY)
+    .update(payloadB64)
+    .digest('base64url');
+
+  const sigBuf = Buffer.from(sigB64);
+  const expectedBuf = Buffer.from(expectedSig);
+  if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
+    return null;
+  }
+
+  try {
+    const parsed = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as {
+      sub?: unknown;
+      exp?: unknown;
+    };
+    if (
+      typeof parsed.sub !== 'number' ||
+      !Number.isInteger(parsed.sub) ||
+      typeof parsed.exp !== 'number' ||
+      Date.now() > parsed.exp
+    ) {
+      return null;
+    }
+    return { userId: parsed.sub };
+  } catch {
+    return null;
+  }
+}
+
+export async function verifyAnyBearerToken(token: string): Promise<boolean> {
+  const native = verifySessionToken(token);
+  if (!native) return false;
+  const [u] = await db
+    .select({ isActive: users.isActive })
+    .from(users)
+    .where(eq(users.id, native.userId))
+    .limit(1);
+  return Boolean(u?.isActive);
+}
+
+export const requireAuth = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return res.status(401).json({ error: 'Autenticação necessária.' });
@@ -101,22 +129,30 @@ export const requireAuth = async (
     return res.status(401).json({ error: 'Token de autenticação ausente.' });
   }
 
-  try {
-    const decoded = await adminAuth.verifyIdToken(token);
-    req.firebaseUser = decoded;
-    const dbUser = await resolveOrProvisionUser(decoded);
+  const nativeSession = verifySessionToken(token);
+  if (!nativeSession) {
+    return res.status(401).json({ error: 'Sessão inválida ou expirada.' });
+  }
 
+  try {
+    const [dbUser] = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, nativeSession.userId))
+      .limit(1);
+    if (!dbUser) {
+      return res.status(401).json({ error: 'Sessão inválida ou usuário removido.' });
+    }
     if (!dbUser.isActive) {
       return res.status(403).json({
         error: 'Sua conta está desativada. Contate o Chefe da Garagem.',
       });
     }
-
     req.currentUser = dbUser;
-    next();
+    return next();
   } catch (err) {
-    console.error('Auth verification failed:', err);
-    return res.status(401).json({ error: 'Sessão inválida ou expirada.' });
+    console.error('Native session lookup failed:', err);
+    return res.status(500).json({ error: 'Erro ao validar sessão.' });
   }
 };
 
@@ -129,10 +165,7 @@ export function hasPermission(
   return Boolean(user.permissions?.[perm]);
 }
 
-export function canAccessCategory(
-  user: DbUser | undefined,
-  categoryId: number
-): boolean {
+export function canAccessCategory(user: DbUser | undefined, categoryId: number): boolean {
   if (!user || !user.isActive) return false;
   if (user.role === 'chefe') return true;
   const allowed = user.permissions?.allowedCategoryIds;
@@ -140,9 +173,7 @@ export function canAccessCategory(
   return allowed.includes(categoryId);
 }
 
-export const requirePermission = (
-  perm: keyof Omit<UserPermissions, 'allowedCategoryIds'>
-) => {
+export const requirePermission = (perm: keyof Omit<UserPermissions, 'allowedCategoryIds'>) => {
   return (req: AuthRequest, res: Response, next: NextFunction) => {
     if (!hasPermission(req.currentUser, perm)) {
       return res.status(403).json({

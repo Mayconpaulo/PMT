@@ -25,9 +25,14 @@ import {
 import {
   AuthRequest,
   canAccessCategory,
+  hashPassword,
   hasPermission,
   requireAuth,
   requirePermission,
+  sanitizeUser,
+  signSessionToken,
+  verifyAnyBearerToken,
+  verifyPassword,
 } from '../middleware/auth.ts';
 import {
   DEFAULT_NOTIFICATION_PREFS,
@@ -51,7 +56,6 @@ import {
   syncMaintenanceAlerts,
   writeAuditLog,
 } from './domain.ts';
-import { adminAuth } from '../lib/firebase-admin.ts';
 
 export const apiRouter = express.Router();
 
@@ -136,9 +140,8 @@ apiRouter.get('/files/:filename', async (req, res) => {
       if (!token) {
         return res.status(401).json({ error: 'Autenticação necessária para acessar o arquivo.' });
       }
-      try {
-        await adminAuth.verifyIdToken(token);
-      } catch {
+      const valid = await verifyAnyBearerToken(token);
+      if (!valid) {
         return res.status(401).json({ error: 'Token inválido.' });
       }
     }
@@ -150,7 +153,165 @@ apiRouter.get('/files/:filename', async (req, res) => {
   }
 });
 
-// All remaining /api routes require Firebase Auth + active PostgreSQL user
+// ==================== NATIVE LOGIN & FIRST-ACCESS PASSWORD SETUP ====================
+const normalizeUsername = (raw: string) =>
+  raw
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, '.');
+
+apiRouter.post('/auth/check-user', async (req, res) => {
+  try {
+    const schema = z.object({
+      identifier: z.string().trim().min(1, 'Informe seu nome de usuário.').max(120),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Informe seu nome de usuário.' });
+    }
+
+    await ensureSystemDefaults();
+
+    const rawId = parsed.data.identifier.trim().toLowerCase();
+    const candidates = await db
+      .select()
+      .from(users)
+      .where(or(eq(users.username, rawId), eq(users.email, rawId)))
+      .limit(1);
+
+    const user = candidates[0];
+    if (user && user.isActive && !user.passwordHash) {
+      return res.json({
+        nextStep: 'set_password' as const,
+        username: user.username || user.email,
+        displayName: user.fullName,
+      });
+    }
+
+    // Uniform response when user already has a password or does not exist
+    return res.json({
+      nextStep: 'password' as const,
+    });
+  } catch (err) {
+    console.error('POST /api/auth/check-user error:', err);
+    return res.status(500).json({ error: 'Falha ao verificar usuário.' });
+  }
+});
+
+apiRouter.post('/auth/set-initial-password', async (req, res) => {
+  try {
+    const schema = z.object({
+      identifier: z.string().trim().min(1).max(120),
+      password: z
+        .string()
+        .min(6, 'A senha deve conter no mínimo 6 caracteres.')
+        .max(128, 'A senha é muito longa.'),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      const msg = parsed.error.issues[0]?.message || 'A senha deve conter no mínimo 6 caracteres.';
+      return res.status(400).json({ error: msg });
+    }
+
+    await ensureSystemDefaults();
+
+    const rawId = parsed.data.identifier.trim().toLowerCase();
+    const candidates = await db
+      .select()
+      .from(users)
+      .where(or(eq(users.username, rawId), eq(users.email, rawId)))
+      .limit(1);
+
+    const user = candidates[0];
+    if (!user || !user.isActive) {
+      return res.status(404).json({ error: 'Usuário não encontrado ou desativado.' });
+    }
+
+    if (user.passwordHash) {
+      return res.status(403).json({
+        error: 'Este usuário já possui senha definida. Informe sua senha para entrar.',
+      });
+    }
+
+    const passwordHash = hashPassword(parsed.data.password);
+    const [updated] = await db
+      .update(users)
+      .set({
+        passwordHash,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, user.id))
+      .returning();
+
+    await writeAuditLog({
+      entityType: 'user',
+      entityId: updated.id,
+      action: 'set_initial_password',
+      actor: updated,
+      newData: { username: updated.username, role: updated.role },
+    });
+
+    const token = signSessionToken(updated.id);
+    return res.json({
+      token,
+      user: sanitizeUser(updated),
+    });
+  } catch (err) {
+    console.error('POST /api/auth/set-initial-password error:', err);
+    return res.status(500).json({ error: 'Erro ao definir senha inicial.' });
+  }
+});
+
+apiRouter.post('/auth/login', async (req, res) => {
+  try {
+    const schema = z.object({
+      identifier: z.string().trim().min(1).max(120),
+      password: z.string().max(128).optional().default(''),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Informe seu usuário e senha.' });
+    }
+
+    await ensureSystemDefaults();
+
+    const rawId = parsed.data.identifier.trim().toLowerCase();
+    const candidates = await db
+      .select()
+      .from(users)
+      .where(or(eq(users.username, rawId), eq(users.email, rawId)))
+      .limit(1);
+
+    const user = candidates[0];
+    if (user && user.isActive && !user.passwordHash) {
+      return res.json({
+        needsPasswordSetup: true,
+        username: user.username || user.email,
+        displayName: user.fullName,
+      });
+    }
+
+    if (!user || !parsed.data.password || !verifyPassword(parsed.data.password, user.passwordHash)) {
+      return res.status(401).json({ error: 'Usuário ou senha inválidos.' });
+    }
+    if (!user.isActive) {
+      return res.status(403).json({
+        error: 'Sua conta está desativada. Contate o Chefe da Garagem.',
+      });
+    }
+
+    const token = signSessionToken(user.id);
+    return res.json({
+      token,
+      user: sanitizeUser(user),
+    });
+  } catch (err) {
+    console.error('POST /api/auth/login error:', err);
+    return res.status(500).json({ error: 'Erro ao realizar login.' });
+  }
+});
+
+// All remaining /api routes require a valid native Bearer session token
 apiRouter.use(requireAuth);
 
 // Ensure base categories & statuses exist on first authenticated request
@@ -174,13 +335,51 @@ apiRouter.get('/me', async (req: AuthRequest, res: Response) => {
       .where(and(eq(notifications.userId, user.id), eq(notifications.isRead, false)));
 
     res.json({
-      user,
+      user: sanitizeUser(user),
       unreadNotifications: unread,
       pushConfigured: isPushConfigured,
     });
   } catch (err) {
     console.error('GET /api/me error:', err);
     res.status(500).json({ error: 'Falha ao carregar perfil do usuário.' });
+  }
+});
+
+apiRouter.post('/auth/change-password', async (req: AuthRequest, res: Response) => {
+  try {
+    const schema = z.object({
+      currentPassword: z.string().optional(),
+      newPassword: z.string().min(6).max(128),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'A nova senha deve ter pelo menos 6 caracteres.' });
+    }
+
+    const user = req.currentUser!;
+    if (user.passwordHash) {
+      if (!parsed.data.currentPassword || !verifyPassword(parsed.data.currentPassword, user.passwordHash)) {
+        return res.status(400).json({ error: 'Senha atual incorreta.' });
+      }
+    }
+
+    const newHash = hashPassword(parsed.data.newPassword);
+    await db
+      .update(users)
+      .set({ passwordHash: newHash, updatedAt: new Date() })
+      .where(eq(users.id, user.id));
+
+    await writeAuditLog({
+      entityType: 'user',
+      entityId: user.id,
+      action: 'change_own_password',
+      actor: user,
+    });
+
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('POST /api/auth/change-password error:', err);
+    res.status(500).json({ error: 'Falha ao atualizar senha.' });
   }
 });
 
@@ -207,7 +406,7 @@ apiRouter.patch('/me/preferences', async (req: AuthRequest, res: Response) => {
       .set({ notificationPrefs: merged, updatedAt: new Date() })
       .where(eq(users.id, req.currentUser!.id))
       .returning();
-    res.json({ user: updated });
+    res.json({ user: sanitizeUser(updated) });
   } catch (err) {
     console.error('PATCH /api/me/preferences error:', err);
     res.status(500).json({ error: 'Falha ao salvar preferências.' });
@@ -2045,7 +2244,7 @@ apiRouter.get('/users', async (req: AuthRequest, res: Response) => {
   try {
     const list = await db.select().from(users).orderBy(users.fullName);
     if (hasPermission(req.currentUser, 'manageUsers')) {
-      return res.json(list);
+      return res.json(list.map(sanitizeUser));
     }
     // Non-admins only receive safe roster identifiers for sponsor/responsible dropdowns
     res.json(
@@ -2086,7 +2285,16 @@ apiRouter.post(
   async (req: AuthRequest, res: Response) => {
     try {
       const schema = z.object({
-        email: z.string().email(),
+        username: z
+          .string()
+          .min(3)
+          .max(40)
+          .regex(/^[a-zA-Z0-9._-]+$/, 'Use apenas letras, números, ponto, traço ou sublinhado no usuário.')
+          .optional()
+          .nullable()
+          .or(z.literal('')),
+        email: z.string().email().optional().nullable().or(z.literal('')),
+        password: z.string().min(6).max(128).optional().nullable().or(z.literal('')),
         fullName: z.string().min(2).max(120),
         warName: z.string().max(60).optional().nullable(),
         rank: z.string().max(40).optional().nullable(),
@@ -2095,20 +2303,42 @@ apiRouter.post(
       });
       const parsed = schema.safeParse(req.body);
       if (!parsed.success) {
-        return res.status(400).json({ error: 'Verifique e-mail, nome completo e perfil.' });
+        const msg = parsed.error.issues[0]?.message || 'Verifique usuário/e-mail, nome completo e perfil.';
+        return res.status(400).json({ error: msg });
       }
       const d = parsed.data;
-      const email = d.email.trim().toLowerCase();
+      const username = d.username?.trim() ? normalizeUsername(d.username) : null;
+      const rawEmail = d.email?.trim() ? d.email.trim().toLowerCase() : null;
 
-      const dup = await db.select({ id: users.id }).from(users).where(eq(users.email, email));
-      if (dup.length > 0) {
+      if (!username && !rawEmail) {
+        return res.status(400).json({ error: 'Informe um nome de usuário ou um e-mail.' });
+      }
+      const email = rawEmail || `${username}@pmt.local`;
+
+      if (username) {
+        const dupUser = await db
+          .select({ id: users.id })
+          .from(users)
+          .where(eq(users.username, username))
+          .limit(1);
+        if (dupUser.length > 0) {
+          return res.status(409).json({ error: 'Já existe um usuário cadastrado com este login.' });
+        }
+      }
+
+      const dupEmail = await db.select({ id: users.id }).from(users).where(eq(users.email, email));
+      if (dupEmail.length > 0) {
         return res.status(409).json({ error: 'Já existe um usuário cadastrado com este e-mail.' });
       }
+
+      const passwordHash = d.password?.trim() ? hashPassword(d.password) : null;
 
       const [created] = await db
         .insert(users)
         .values({
+          username,
           email,
+          passwordHash,
           fullName: d.fullName.trim(),
           warName: d.warName?.trim() || null,
           rank: d.rank?.trim() || null,
@@ -2124,10 +2354,16 @@ apiRouter.post(
         entityId: created.id,
         action: 'create_user',
         actor: req.currentUser!,
-        newData: { email: created.email, role: created.role, permissions: created.permissions },
+        newData: {
+          username: created.username,
+          email: created.email,
+          role: created.role,
+          hasPassword: Boolean(passwordHash),
+          permissions: created.permissions,
+        },
       });
 
-      res.status(201).json(created);
+      res.status(201).json(sanitizeUser(created));
     } catch (err) {
       console.error('POST /api/users error:', err);
       res.status(500).json({ error: 'Erro ao cadastrar usuário.' });
@@ -2147,6 +2383,15 @@ apiRouter.patch(
       if (!existing) return res.status(404).json({ error: 'Usuário não encontrado.' });
 
       const schema = z.object({
+        username: z
+          .string()
+          .min(3)
+          .max(40)
+          .regex(/^[a-zA-Z0-9._-]+$/, 'Use apenas letras, números, ponto, traço ou sublinhado no usuário.')
+          .optional()
+          .nullable()
+          .or(z.literal('')),
+        password: z.string().min(6).max(128).optional().nullable().or(z.literal('')),
         fullName: z.string().min(2).max(120).optional(),
         warName: z.string().max(60).optional().nullable(),
         rank: z.string().max(40).optional().nullable(),
@@ -2155,16 +2400,39 @@ apiRouter.patch(
         permissions: permissionsSchema.optional(),
       });
       const parsed = schema.safeParse(req.body);
-      if (!parsed.success) return res.status(400).json({ error: 'Dados inválidos.' });
+      if (!parsed.success) {
+        const msg = parsed.error.issues[0]?.message || 'Dados inválidos.';
+        return res.status(400).json({ error: msg });
+      }
 
       const d = parsed.data;
       if (id === req.currentUser!.id && d.isActive === false) {
         return res.status(400).json({ error: 'Você não pode desativar sua própria conta.' });
       }
 
+      let nextUsername = existing.username;
+      if (d.username !== undefined) {
+        const normalized = d.username?.trim() ? normalizeUsername(d.username) : null;
+        if (normalized && normalized !== existing.username) {
+          const dupUser = await db
+            .select({ id: users.id })
+            .from(users)
+            .where(eq(users.username, normalized))
+            .limit(1);
+          if (dupUser.length > 0 && dupUser[0].id !== id) {
+            return res.status(409).json({ error: 'Já existe outro usuário com este login.' });
+          }
+        }
+        nextUsername = normalized;
+      }
+
+      const nextPasswordHash = d.password?.trim() ? hashPassword(d.password) : existing.passwordHash;
+
       const [updated] = await db
         .update(users)
         .set({
+          username: nextUsername,
+          passwordHash: nextPasswordHash,
           fullName: d.fullName?.trim() ?? existing.fullName,
           warName: d.warName !== undefined ? d.warName?.trim() || null : existing.warName,
           rank: d.rank !== undefined ? d.rank?.trim() || null : existing.rank,
@@ -2182,18 +2450,21 @@ apiRouter.patch(
         action: 'update_user',
         actor: req.currentUser!,
         previousData: {
+          username: existing.username,
           role: existing.role,
           isActive: existing.isActive,
           permissions: existing.permissions,
         },
         newData: {
+          username: updated.username,
           role: updated.role,
           isActive: updated.isActive,
+          passwordUpdated: Boolean(d.password?.trim()),
           permissions: updated.permissions,
         },
       });
 
-      res.json(updated);
+      res.json(sanitizeUser(updated));
     } catch (err) {
       console.error('PATCH /api/users/:id error:', err);
       res.status(500).json({ error: 'Erro ao atualizar usuário.' });
@@ -2618,7 +2889,7 @@ apiRouter.get(
         tables: {
           vehicleCategories: allCategories,
           vehicleStatuses: allStatuses,
-          users: allUsers,
+          users: allUsers.map(sanitizeUser),
           vehicles: allVehicles,
           vehicleDocuments: allDocs,
           odometerLogs: allOdom,

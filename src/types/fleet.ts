@@ -96,7 +96,9 @@ export interface CategoryFieldConfig {
 export interface AppUser {
   id: number;
   uid: string | null;
+  username?: string | null;
   email: string;
+  hasPassword?: boolean;
   fullName: string;
   warName: string | null;
   rank: string | null;

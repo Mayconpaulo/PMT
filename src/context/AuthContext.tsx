@@ -1,11 +1,27 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, User as FirebaseUser } from 'firebase/auth';
-import { auth, googleAuthProvider } from '../lib/firebase';
-import { apiFetch, getOfflineQueue, syncOfflineQueueToServer } from '../lib/api';
+import {
+  apiFetch,
+  getNativeAuthToken,
+  getOfflineQueue,
+  resolveApiUrl,
+  setNativeAuthToken,
+  syncOfflineQueueToServer,
+} from '../lib/api';
 import type { AppUser, UserPermissions } from '../types/fleet';
 
+export interface CheckUserResult {
+  nextStep: 'set_password' | 'password';
+  username?: string;
+  displayName?: string;
+}
+
+export interface LoginResult {
+  needsPasswordSetup?: boolean;
+  username?: string;
+  displayName?: string;
+}
+
 interface AuthContextValue {
-  firebaseUser: FirebaseUser | null;
   profile: AppUser | null;
   loading: boolean;
   authError: string | null;
@@ -15,7 +31,10 @@ interface AuthContextValue {
   usingCachedData: boolean;
   lastSyncedAt: string | null;
   offlineQueueCount: number;
-  signInWithGoogle: () => Promise<void>;
+  checkUserAccess: (identifier: string) => Promise<CheckUserResult>;
+  setInitialPassword: (identifier: string, password: string) => Promise<void>;
+  signInWithPassword: (identifier: string, password: string) => Promise<LoginResult>;
+  clearAuthError: () => void;
   logout: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   syncOfflineNow: () => Promise<{ synced: number; failed: number }>;
@@ -26,9 +45,8 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
   const [profile, setProfile] = useState<AppUser | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [pushConfigured, setPushConfigured] = useState(false);
@@ -39,8 +57,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [offlineQueueCount, setOfflineQueueCount] = useState(() => getOfflineQueue().length);
 
+  const clearAuthError = useCallback(() => setAuthError(null), []);
+
   const refreshProfile = useCallback(async () => {
-    if (!auth.currentUser) {
+    if (!getNativeAuthToken()) {
       setProfile(null);
       setUnreadNotifications(0);
       return;
@@ -74,27 +94,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [refreshProfile]);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
-      setFirebaseUser(fbUser);
-      if (fbUser) {
-        await refreshProfile();
-        if (navigator.onLine) {
-          await syncOfflineNow();
-        }
-      } else {
-        setProfile(null);
-        setUnreadNotifications(0);
-      }
-      setLoading(false);
-    });
-    return () => unsubscribe();
-  }, [refreshProfile, syncOfflineNow]);
-
-  useEffect(() => {
     const onOnline = () => {
       setIsOnline(true);
       setUsingCachedData(false);
-      if (auth.currentUser) {
+      if (getNativeAuthToken()) {
         syncOfflineNow();
         refreshProfile();
       }
@@ -112,21 +115,91 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, [refreshProfile, syncOfflineNow]);
 
-  const signInWithGoogle = async () => {
+  const checkUserAccess = async (identifier: string): Promise<CheckUserResult> => {
     setAuthError(null);
     try {
-      await signInWithPopup(auth, googleAuthProvider);
+      const res = await fetch(resolveApiUrl('/api/auth/check-user'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier: identifier.trim() }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(json?.error || 'Não foi possível verificar o usuário.');
+      }
+      return json as CheckUserResult;
     } catch (err: unknown) {
       const msg =
-        err instanceof Error ? err.message : 'Não foi possível concluir a autenticação Google.';
+        err instanceof Error ? err.message : 'Não foi possível conectar ao servidor de autenticação.';
       setAuthError(msg);
+      throw err;
+    }
+  };
+
+  const setInitialPassword = async (identifier: string, password: string) => {
+    setAuthError(null);
+    try {
+      const res = await fetch(resolveApiUrl('/api/auth/set-initial-password'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier: identifier.trim(), password }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(json?.error || 'Não foi possível definir a senha.');
+      }
+      setNativeAuthToken(json.token);
+      setProfile(json.user);
+      await refreshProfile();
+      if (navigator.onLine) {
+        await syncOfflineNow();
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Erro ao salvar a senha inicial.';
+      setAuthError(msg);
+      throw err;
+    }
+  };
+
+  const signInWithPassword = async (identifier: string, password: string): Promise<LoginResult> => {
+    setAuthError(null);
+    try {
+      const res = await fetch(resolveApiUrl('/api/auth/login'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier: identifier.trim(), password }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(json?.error || 'Usuário ou senha inválidos.');
+      }
+      if (json?.needsPasswordSetup) {
+        return {
+          needsPasswordSetup: true,
+          username: json.username,
+          displayName: json.displayName,
+        };
+      }
+      setNativeAuthToken(json.token);
+      setProfile(json.user);
+      await refreshProfile();
+      if (navigator.onLine) {
+        await syncOfflineNow();
+      }
+      return {};
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error ? err.message : 'Não foi possível conectar ao servidor de autenticação.';
+      setAuthError(msg);
+      throw err;
     }
   };
 
   const logout = async () => {
-    await signOut(auth);
+    setNativeAuthToken(null);
     setProfile(null);
     setUnreadNotifications(0);
+    setAuthError(null);
   };
 
   const markCacheState = useCallback((fromCache: boolean, cachedAt?: string) => {
@@ -146,7 +219,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   return (
     <AuthContext.Provider
       value={{
-        firebaseUser,
         profile,
         loading,
         authError,
@@ -156,7 +228,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         usingCachedData,
         lastSyncedAt,
         offlineQueueCount,
-        signInWithGoogle,
+        checkUserAccess,
+        setInitialPassword,
+        signInWithPassword,
+        clearAuthError,
         logout,
         refreshProfile,
         syncOfflineNow,

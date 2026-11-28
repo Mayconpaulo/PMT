@@ -12,7 +12,7 @@ import { ReportsPage } from './pages/ReportsPage';
 import { AdminPage } from './pages/AdminPage';
 
 const AppShell: React.FC = () => {
-  const { firebaseUser, profile, loading } = useAuth();
+  const { profile, loading } = useAuth();
   const [section, setSection] = useState<NavSection>('overview');
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
   const [selectedVehicleId, setSelectedVehicleId] = useState<number | null>(null);
@@ -26,7 +26,7 @@ const AppShell: React.FC = () => {
     );
   }
 
-  if (!firebaseUser || !profile) {
+  if (!profile) {
     return <LoginScreen />;
   }
 

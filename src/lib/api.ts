@@ -1,5 +1,3 @@
-import { auth } from './firebase';
-
 const CACHE_PREFIX = 'siga_pmt_cache_v1:';
 const QUEUE_KEY = 'siga_pmt_offline_queue_v1';
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
@@ -29,10 +27,18 @@ interface CacheEnvelope<T> {
   data: T;
 }
 
+let inMemorySessionToken: string | null = null;
+
+export function setNativeAuthToken(token: string | null) {
+  inMemorySessionToken = token;
+}
+
+export function getNativeAuthToken(): string | null {
+  return inMemorySessionToken;
+}
+
 export async function getAuthToken(): Promise<string | null> {
-  const user = auth.currentUser;
-  if (!user) return null;
-  return user.getIdToken();
+  return inMemorySessionToken;
 }
 
 export function getCachedValue<T>(path: string): CacheEnvelope<T> | null {

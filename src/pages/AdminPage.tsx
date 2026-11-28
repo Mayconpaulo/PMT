@@ -69,7 +69,9 @@ export const AdminPage: React.FC = () => {
   // User Create / Edit Modal
   const [userModalOpen, setUserModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<AppUser | null>(null);
+  const [uUsername, setUUsername] = useState('');
   const [uEmail, setUEmail] = useState('');
+  const [uPassword, setUPassword] = useState('');
   const [uFullName, setUFullName] = useState('');
   const [uWarName, setUWarName] = useState('');
   const [uRank, setURank] = useState('');
@@ -127,7 +129,9 @@ export const AdminPage: React.FC = () => {
 
   const openNewUser = () => {
     setEditingUser(null);
+    setUUsername('');
     setUEmail('');
+    setUPassword('');
     setUFullName('');
     setUWarName('');
     setURank('');
@@ -138,7 +142,9 @@ export const AdminPage: React.FC = () => {
 
   const openEditUser = (u: AppUser) => {
     setEditingUser(u);
+    setUUsername(u.username || '');
     setUEmail(u.email);
+    setUPassword('');
     setUFullName(u.fullName);
     setUWarName(u.warName || '');
     setURank(u.rank || '');
@@ -157,6 +163,8 @@ export const AdminPage: React.FC = () => {
           method: 'PATCH',
           cacheable: false,
           body: JSON.stringify({
+            username: uUsername.trim() || null,
+            password: uPassword.trim() || undefined,
             fullName: uFullName.trim(),
             warName: uWarName.trim() || null,
             rank: uRank.trim() || null,
@@ -164,13 +172,17 @@ export const AdminPage: React.FC = () => {
             permissions: uPerms,
           }),
         });
-        setBanner(`Permissões e dados de ${uFullName} atualizados.`);
+        setBanner(
+          `Dados e permissões de ${uFullName} atualizados${uPassword.trim() ? ' (nova senha definida)' : ''}.`
+        );
       } else {
         await apiFetch('/api/users', {
           method: 'POST',
           cacheable: false,
           body: JSON.stringify({
-            email: uEmail.trim(),
+            username: uUsername.trim() || undefined,
+            email: uEmail.trim() || undefined,
+            password: uPassword.trim() || undefined,
             fullName: uFullName.trim(),
             warName: uWarName.trim() || null,
             rank: uRank.trim() || null,
@@ -178,7 +190,7 @@ export const AdminPage: React.FC = () => {
             permissions: uPerms,
           }),
         });
-        setBanner(`Usuário ${uFullName} pré-cadastrado. O acesso será vinculado no primeiro login Google.`);
+        setBanner(`Usuário ${uFullName} cadastrado com sucesso.`);
       }
       setUserModalOpen(false);
       await loadData();
@@ -484,7 +496,7 @@ export const AdminPage: React.FC = () => {
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-3">
             <p className="text-xs text-[#8D96A0]">
-              Cadastre previamente militares e padrinhos por e-mail e configure suas permissões
+              Cadastre militares e padrinhos com login próprio e configure suas permissões
               individuais no backend.
             </p>
             <button
@@ -517,7 +529,9 @@ export const AdminPage: React.FC = () => {
                     </span>
                   </div>
                   <div className="text-xs text-[#7E8791] font-mono-num">
-                    {u.email} · {u.uid ? 'Conta Google vinculada' : 'Aguardando 1º acesso'}
+                    {u.username ? `login: ${u.username} · ` : ''}
+                    {u.email} ·{' '}
+                    {u.hasPassword ? 'Senha definida' : 'Definirá senha no 1º acesso'}
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -924,14 +938,35 @@ export const AdminPage: React.FC = () => {
             <form onSubmit={handleSaveUser} className="p-6 space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-xs text-[#B6BEC7] mb-1">E-mail Google *</label>
+                  <label className="block text-xs text-[#B6BEC7] mb-1">
+                    Login de acesso (usuário) {!editingUser ? '*' : ''}
+                  </label>
                   <input
-                    type="email"
-                    required
-                    disabled={Boolean(editingUser)}
-                    value={uEmail}
-                    onChange={(e) => setUEmail(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] disabled:opacity-50 text-sm text-white"
+                    type="text"
+                    required={!editingUser && !uEmail.trim()}
+                    value={uUsername}
+                    onChange={(e) => setUUsername(e.target.value)}
+                    placeholder="Ex.: sgt.silva"
+                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white placeholder:text-[#5B646E]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-[#B6BEC7] mb-1">
+                    {editingUser
+                      ? 'Nova senha (deixe vazio para manter)'
+                      : 'Senha inicial (opcional)'}
+                  </label>
+                  <input
+                    type="password"
+                    minLength={6}
+                    value={uPassword}
+                    onChange={(e) => setUPassword(e.target.value)}
+                    placeholder={
+                      editingUser
+                        ? 'Mín. 6 caracteres'
+                        : 'Vazio = define a senha no 1º acesso'
+                    }
+                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white placeholder:text-[#5B646E]"
                   />
                 </div>
                 <div>
@@ -941,6 +976,17 @@ export const AdminPage: React.FC = () => {
                     value={uFullName}
                     onChange={(e) => setUFullName(e.target.value)}
                     className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] text-sm text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-[#B6BEC7] mb-1">E-mail (opcional)</label>
+                  <input
+                    type="email"
+                    disabled={Boolean(editingUser)}
+                    value={uEmail}
+                    onChange={(e) => setUEmail(e.target.value)}
+                    placeholder="Opcional se usar login"
+                    className="w-full h-10 px-3 rounded-lg border border-white/10 bg-[#0F1317] disabled:opacity-50 text-sm text-white placeholder:text-[#5B646E]"
                   />
                 </div>
                 <div>
